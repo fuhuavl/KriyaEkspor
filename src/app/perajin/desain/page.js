@@ -1,16 +1,16 @@
 'use client'
-// H-19 Desain Saya: kartu desain milik bengkel dengan gambar berwatermark (FR-17).
+// H-19 Desain Saya: kartu desain milik bengkel dengan gambar (FR-17).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
-import GambarWatermark from '@/komponen/GambarWatermark.js'
+import FotoTampil from '@/komponen/FotoTampil.js'
 import { panggilApi } from '@/lib/api.js'
-import { kodeTampil } from '@/lib/format.js'
+import { formatRupiah, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 
-// Isi halaman H-19 Desain Saya: kartu desain milik bengkel dengan gambar berwatermark (FR-17).
+// Isi halaman H-19 Desain Saya: kartu desain milik bengkel dengan gambar (FR-17).
 function IsiDesainSaya() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -36,12 +36,15 @@ function IsiDesainSaya() {
       <div className="daftar-kartu">
         {(daftar || []).map((desain) => (
           <section key={desain.id} className="kotak">
-            <GambarWatermark src={desain.foto} alt={`Gambar desain ${desain.nama}`} namaBengkel={desain.bengkel.nama} />
+            <FotoTampil src={desain.foto} alt={`Gambar desain ${desain.nama}`} />
             <h2>{desain.nama}</h2>
             <p className="catatan">
               {kodeTampil('DSN', desain.id)} · {desain.jenis_produk} · dibuat {formatTanggal(desain.dibuat)}
             </p>
             <p>{desain.deskripsi}</p>
+            <p>
+              <strong>{formatRupiah(desain.harga_per_unit)}</strong> per unit
+            </p>
           </section>
         ))}
       </div>
@@ -49,7 +52,7 @@ function IsiDesainSaya() {
   )
 }
 
-// Halaman H-19 Desain Saya: kartu desain milik bengkel dengan gambar berwatermark (FR-17).
+// Halaman H-19 Desain Saya: kartu desain milik bengkel dengan gambar (FR-17).
 // Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanDesainSaya() {
   return (

@@ -33,6 +33,7 @@ model Bengkel {
   kapasitas_per_bulan Int
   jumlah_pekerja      Int
   terakhir_aktif      String
+  buka_order          Boolean     @default(true)
   pengguna            Pengguna?
   desain              Desain[]
   batch               Batch[]
@@ -40,11 +41,12 @@ model Bengkel {
 }
 
 model Pemasok {
-  id             Int     @id @default(autoincrement())
-  nama           String
-  lokasi         String
-  status_dokumen String
-  batch          Batch[]
+  id               Int               @id @default(autoincrement())
+  nama             String
+  lokasi           String
+  status_dokumen   String
+  batch            Batch[]
+  permintaan_bahan PermintaanBahan[]
 }
 
 model Desain {
@@ -53,7 +55,8 @@ model Desain {
   nama         String
   jenis_produk String
   deskripsi    String
-  foto         String
+  foto           String
+  harga_per_unit Int       @default(0)
   dibuat       String
   bengkel      Bengkel   @relation(fields: [bengkel_id], references: [id])
   pesanan      Pesanan[]
@@ -66,11 +69,13 @@ model Pesanan {
   nama_produk      String
   jenis_produk     String
   spesifikasi      String
+  foto_referensi   String?
   jumlah           Int
   harga_per_unit   Int
   tenggat          String
   tanggal_pesan    String
   tanggal_kirim    String?
+  tanggal_diterima String?
   keterangan_kirim String      @default("")
   eksportir        Pengguna    @relation(fields: [eksportir_id], references: [id])
   desain           Desain?     @relation(fields: [desain_id], references: [id])
@@ -86,11 +91,13 @@ model Penugasan {
   catatan              String     @default("")
   batch_id             Int?
   harga_pokok_per_unit Int?
+  foto_hasil           String?
   diperbarui           DateTime   @updatedAt
   pesanan              Pesanan    @relation(fields: [pesanan_id], references: [id])
   bengkel              Bengkel    @relation(fields: [bengkel_id], references: [id])
   batch                Batch?     @relation(fields: [batch_id], references: [id])
   inspeksi             Inspeksi[]
+  permintaan_bahan     PermintaanBahan[]
 }
 
 model Batch {
@@ -126,4 +133,20 @@ model Inspeksi {
   petugas_id     Int
   penugasan      Penugasan @relation(fields: [penugasan_id], references: [id])
   petugas        Pengguna  @relation(fields: [petugas_id], references: [id])
+}
+
+// Permintaan bahan dari perajin; admin meneruskannya ke pemasok (pemasok bukan pengguna aplikasi).
+model PermintaanBahan {
+  id            Int       @id @default(autoincrement())
+  penugasan_id  Int
+  jenis_bahan   String
+  jumlah        Float
+  satuan        String
+  detail        String    @default("")
+  status        String
+  pemasok_id    Int?
+  catatan_admin String    @default("")
+  dibuat        String
+  penugasan     Penugasan @relation(fields: [penugasan_id], references: [id])
+  pemasok       Pemasok?  @relation(fields: [pemasok_id], references: [id])
 }

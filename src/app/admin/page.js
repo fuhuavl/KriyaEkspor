@@ -1,14 +1,14 @@
 'use client'
-// H-03 Dashboard MOV: enam kartu indikator dan tombol Unduh Data JSON (FR-30, FR-31).
+// H-03 Dashboard MOV: empat grafik indikator dan tombol Unduh Data JSON (FR-30, FR-31).
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
-import KartuIndikator from '@/komponen/KartuIndikator.js'
+import GrafikMov from '@/komponen/GrafikMov.js'
 import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { hariIni } from '@/lib/tanggal.js'
 
-// Isi halaman H-03 Dashboard MOV: enam kartu indikator dan tombol Unduh Data JSON (FR-30, FR-31).
+// Isi halaman H-03 Dashboard MOV: empat grafik indikator dan tombol Unduh Data JSON (FR-30, FR-31).
 function IsiDashboard() {
   const { offline } = useApp()
   const [daftar, setDaftar] = useState(null)
@@ -61,7 +61,7 @@ function IsiDashboard() {
       {daftar && (
         <div className="daftar-kartu">
           {daftar.map((indikator) => (
-            <KartuIndikator key={indikator.kode} indikator={indikator} />
+            <GrafikMov key={indikator.kode} indikator={indikator} />
           ))}
         </div>
       )}
@@ -70,7 +70,7 @@ function IsiDashboard() {
   )
 }
 
-// Halaman H-03 Dashboard MOV: enam kartu indikator dan tombol Unduh Data JSON (FR-30, FR-31).
+// Halaman H-03 Dashboard MOV: empat grafik indikator dan tombol Unduh Data JSON (FR-30, FR-31).
 // Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanDashboard() {
   return (

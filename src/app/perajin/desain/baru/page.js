@@ -1,5 +1,5 @@
 'use client'
-// H-20 Tambah Desain: nama, jenis produk, deskripsi dan foto wajib (FR-17).
+// H-20 Tambah Desain: nama, jenis produk, deskripsi, harga per unit dan foto wajib (FR-17).
 import Link from 'next/link'
 import { useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
@@ -11,8 +11,8 @@ import { kodeTampil } from '@/lib/format.js'
 import { validasiDesain } from '@/aturan/validasi.js'
 import { JENIS_PRODUK } from '@/aturan/nilai.js'
 
-const URUTAN = ['nama', 'jenis_produk', 'deskripsi', 'foto']
-const KOSONG = { nama: '', jenis_produk: '', deskripsi: '', foto: null }
+const URUTAN = ['nama', 'jenis_produk', 'deskripsi', 'harga_per_unit', 'foto']
+const KOSONG = { nama: '', jenis_produk: '', deskripsi: '', harga_per_unit: '', foto: null }
 
 // Satu baris isian form desain: label dengan tanda wajib, kolom input (children), dan pesan error di bawahnya.
 function Isian({ nama, label, error, children }) {
@@ -27,7 +27,7 @@ function Isian({ nama, label, error, children }) {
   )
 }
 
-// Isi halaman H-20 Tambah Desain: nama, jenis produk, deskripsi dan foto wajib (FR-17).
+// Isi halaman H-20 Tambah Desain: nama, jenis produk, deskripsi, harga per unit dan foto wajib (FR-17).
 function IsiTambahDesain() {
   const { offline } = useApp()
   const [isian, setIsian] = useState(KOSONG)
@@ -85,8 +85,11 @@ function IsiTambahDesain() {
         <Isian nama="deskripsi" label="Deskripsi" error={errors.deskripsi}>
           <textarea rows={3} {...atribut('deskripsi')} />
         </Isian>
+        <Isian nama="harga_per_unit" label="Harga per unit (Rp)" error={errors.harga_per_unit}>
+          <input type="number" inputMode="numeric" {...atribut('harga_per_unit')} />
+        </Isian>
         <InputFoto id="foto" label="Foto desain" wajib nilai={isian.foto} onChange={(foto) => setIsian({ ...isian, foto })} error={errors.foto} />
-        <p className="catatan">Gambar desain hanya terlihat oleh bengkel Anda dan bengkel yang ditugaskan.</p>
+        <p className="catatan">Desain, foto dan harga tampil di Katalog Desain untuk eksportir.</p>
         {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
         <div className="baris-tombol">
           <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
@@ -101,7 +104,7 @@ function IsiTambahDesain() {
   )
 }
 
-// Halaman H-20 Tambah Desain: nama, jenis produk, deskripsi dan foto wajib (FR-17).
+// Halaman H-20 Tambah Desain: nama, jenis produk, deskripsi, harga per unit dan foto wajib (FR-17).
 // Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanTambahDesain() {
   return (

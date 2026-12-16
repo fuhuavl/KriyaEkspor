@@ -1,6 +1,6 @@
 'use client'
 // H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29).
-// Tidak ada tombol hapus agar riwayat batch tetap utuh (Bagian 8.14 aturan 4).
+// Tidak ada tombol hapus agar riwayat permintaan bahan tetap utuh.
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
@@ -15,7 +15,7 @@ import { STATUS_DOKUMEN_PEMASOK } from '@/aturan/nilai.js'
 const URUTAN = ['nama', 'lokasi', 'status_dokumen']
 const KOSONG = { nama: '', lokasi: '', status_dokumen: '' }
 
-// Isi halaman H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29). Tidak ada tombol hapus agar riwayat batch tetap utuh (Bagian 8.14 aturan 4).
+// Isi halaman H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29). Tidak ada tombol hapus agar riwayat permintaan bahan tetap utuh.
 function IsiPemasok() {
   const { offline } = useApp()
   const [daftar, setDaftar] = useState(null)
@@ -87,7 +87,7 @@ function IsiPemasok() {
                   <th>Nama</th>
                   <th>Lokasi</th>
                   <th>Status dokumen</th>
-                  <th>Jumlah batch</th>
+                  <th>Permintaan bahan</th>
                 </tr>
               </thead>
               <tbody>
@@ -110,7 +110,7 @@ function IsiPemasok() {
                         ))}
                       </select>
                     </td>
-                    <td>{pemasok.jumlah_batch}</td>
+                    <td>{pemasok.jumlah_permintaan}</td>
                   </tr>
                 ))}
               </tbody>
@@ -158,7 +158,7 @@ function IsiPemasok() {
   )
 }
 
-// Halaman H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29). Tidak ada tombol hapus agar riwayat batch tetap utuh (Bagian 8.14 aturan 4).
+// Halaman H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29). Tidak ada tombol hapus agar riwayat permintaan bahan tetap utuh.
 // Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanPemasok() {
   return (

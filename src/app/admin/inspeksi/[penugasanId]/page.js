@@ -1,12 +1,12 @@
 'use client'
-// H-09 Form Inspeksi: checklist lima butir, catatan, foto, hasil otomatis (FR-27).
+// H-09 Form Inspeksi: foto hasil perajin, checklist lima butir, catatan, hasil otomatis (FR-27).
 // Saat offline, inspeksi disimpan sebagai draf (FR-05).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import LabelStatus from '@/komponen/LabelStatus.js'
-import InputFoto from '@/komponen/InputFoto.js'
+import FotoTampil from '@/komponen/FotoTampil.js'
 import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { simpanDraf } from '@/lib/draf.js'
@@ -15,7 +15,7 @@ import { validasiInspeksi } from '@/aturan/validasi.js'
 import { hasilChecklist } from '@/aturan/status.js'
 import { BUTIR_INSPEKSI } from '@/aturan/nilai.js'
 
-const KOSONG = { cek_ukuran: null, cek_kadar_air: null, cek_konstruksi: null, cek_finishing: null, cek_permukaan: null, catatan: '', foto: null }
+const KOSONG = { cek_ukuran: null, cek_kadar_air: null, cek_konstruksi: null, cek_finishing: null, cek_permukaan: null, catatan: '' }
 
 // Tombol untuk kembali ke daftar inspeksi.
 function TombolKembali() {
@@ -26,7 +26,7 @@ function TombolKembali() {
   )
 }
 
-// Isi halaman H-09 Form Inspeksi: checklist lima butir, catatan, foto, hasil otomatis (FR-27). Saat offline, inspeksi disimpan sebagai draf (FR-05).
+// Isi halaman H-09 Form Inspeksi: foto hasil perajin, checklist lima butir, catatan, hasil otomatis (FR-27). Saat offline, inspeksi disimpan sebagai draf (FR-05).
 function IsiFormInspeksi({ penugasanId }) {
   const { pengguna, offline, segarkanDraf } = useApp()
   const [penugasan, setPenugasan] = useState(null)
@@ -72,7 +72,7 @@ function IsiFormInspeksi({ penugasanId }) {
     const errorIsian = validasiInspeksi(isian)
     setErrors(errorIsian)
     if (Object.keys(errorIsian).length > 0) {
-      const pertama = errorIsian.checklist ? `${BUTIR_INSPEKSI[0].nama}_sesuai` : errorIsian.catatan ? 'catatan' : 'foto'
+      const pertama = errorIsian.checklist ? `${BUTIR_INSPEKSI[0].nama}_sesuai` : 'catatan'
       return document.getElementById(pertama)?.focus()
     }
     if (offline) {
@@ -107,11 +107,12 @@ function IsiFormInspeksi({ penugasanId }) {
           <dd>{penugasan.pesanan.spesifikasi}</dd>
           <dt>Jumlah</dt>
           <dd>{penugasan.jumlah} unit</dd>
-          <dt>Batch</dt>
-          <dd>{penugasan.batch ? `${kodeTampil('BCH', penugasan.batch.id)} ${penugasan.batch.jenis_bahan} (${penugasan.batch.status})` : 'Batch belum dipilih'}</dd>
+          {penugasan.catatan && <dt>Catatan perajin</dt>}
+          {penugasan.catatan && <dd>{penugasan.catatan}</dd>}
           <dt>Inspeksi ke</dt>
           <dd>{penugasan.inspeksi_ke}</dd>
         </dl>
+        <FotoTampil src={penugasan.foto_hasil} alt="Foto hasil dari perajin" judul="Foto hasil dari perajin" />
       </section>
       <form className="kotak" onSubmit={simpan} noValidate>
         <h2>
@@ -146,8 +147,7 @@ function IsiFormInspeksi({ penugasanId }) {
           <textarea id="catatan" rows={3} value={isian.catatan} onChange={(event) => setIsian({ ...isian, catatan: event.target.value })} />
           {errors.catatan && <p className="error-isian">{errors.catatan}</p>}
         </div>
-        <InputFoto id="foto" label="Foto inspeksi" nilai={isian.foto} onChange={(foto) => setIsian({ ...isian, foto })} error={errors.foto} />
-        <p className="catatan">Catatan dan foto wajib jika ada butir Tidak sesuai.</p>
+        <p className="catatan">Catatan wajib jika ada butir Tidak sesuai, agar perajin tahu apa yang harus diperbaiki.</p>
         <p className="hasil-otomatis">
           Hasil: {semuaDipilih ? <LabelStatus status={hasilChecklist(isian)} /> : 'Pilih semua butir checklist'}
         </p>
@@ -162,7 +162,7 @@ function IsiFormInspeksi({ penugasanId }) {
   )
 }
 
-// Halaman H-09 Form Inspeksi: checklist lima butir, catatan, foto, hasil otomatis (FR-27). Saat offline, inspeksi disimpan sebagai draf (FR-05).
+// Halaman H-09 Form Inspeksi: foto hasil perajin, checklist lima butir, catatan, hasil otomatis (FR-27). Saat offline, inspeksi disimpan sebagai draf (FR-05).
 // Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanFormInspeksi({ params }) {
   return (

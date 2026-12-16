@@ -1,15 +1,15 @@
 // Layanan desain (FR-17, FR-23). Hanya di server.
-// Foto desain hanya dikirim ke bengkel pemilik; katalog eksportir tanpa foto (Bagian 13.2 aturan 6).
+// Perajin melihat desain miliknya; eksportir melihat semua desain. Keduanya lengkap dengan foto.
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { rapikan, validasiDesain } from '@/aturan/validasi.js'
 
-// Perajin: desain miliknya lengkap dengan foto. Eksportir: semua desain tanpa foto.
+// Perajin: desain miliknya. Eksportir: semua desain. Keduanya lengkap dengan foto.
 export async function daftarDesain(pengguna) {
   if (pengguna.role === 'perajin') {
     const data = await prisma.desain.findMany({
       where: { bengkel_id: pengguna.bengkel_id ?? -1 },
-      include: { bengkel: { select: { id: true, nama: true } } },
+      include: { bengkel: { select: { id: true, nama: true, buka_order: true } } },
       orderBy: { id: 'desc' }
     })
     return { ok: true, data }
@@ -20,7 +20,9 @@ export async function daftarDesain(pengguna) {
       nama: true,
       jenis_produk: true,
       deskripsi: true,
-      bengkel: { select: { id: true, nama: true } }
+      foto: true,
+      harga_per_unit: true,
+      bengkel: { select: { id: true, nama: true, lokasi: true, buka_order: true } }
     },
     orderBy: { id: 'asc' }
   })
@@ -34,6 +36,7 @@ export async function tambahDesain(pengguna, data) {
     nama: rapikan(data?.nama) ?? '',
     jenis_produk: rapikan(data?.jenis_produk) ?? '',
     deskripsi: rapikan(data?.deskripsi) ?? '',
+    harga_per_unit: rapikan(data?.harga_per_unit) ?? '',
     foto: data?.foto || null
   }
   const errors = validasiDesain(isian)
@@ -41,7 +44,7 @@ export async function tambahDesain(pengguna, data) {
     return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
   }
   const baru = await prisma.desain.create({
-    data: { ...isian, bengkel_id: pengguna.bengkel_id, dibuat: hariIni() }
+    data: { ...isian, harga_per_unit: Number(isian.harga_per_unit), bengkel_id: pengguna.bengkel_id, dibuat: hariIni() }
   })
   return { ok: true, data: { id: baru.id } }
 }

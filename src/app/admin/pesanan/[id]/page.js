@@ -1,17 +1,17 @@
 'use client'
-// H-05 Detail Pesanan admin: data pesanan, tabel progres per bengkel, tombol Bagi ke Bengkel
-// jika Menunggu pembagian (FR-21, FR-24, FR-25).
+// H-05 Detail Pesanan admin: data pesanan dan progres di bengkel (FR-21, FR-24). Admin hanya memantau.
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import LabelStatus from '@/komponen/LabelStatus.js'
-import TabelProgres from '@/komponen/TabelProgres.js'
+import KotakProgres from '@/komponen/KotakProgres.js'
+import FotoTampil from '@/komponen/FotoTampil.js'
 import { panggilApi } from '@/lib/api.js'
-import { formatRupiah, kodeTampil } from '@/lib/format.js'
+import { formatHarga, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 
-// Isi halaman H-05 Detail Pesanan admin: data pesanan, tabel progres per bengkel, tombol Bagi ke Bengkel jika Menunggu pembagian (FR-21, FR-24, FR-25).
+// Isi halaman H-05 Detail Pesanan admin: data pesanan dan progres di bengkel (FR-21, FR-24).
 function IsiDetail({ id }) {
   const [pesanan, setPesanan] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -47,6 +47,8 @@ function IsiDetail({ id }) {
           <dd>{pesanan.eksportir}</dd>
           <dt>Nama produk</dt>
           <dd>{pesanan.nama_produk}</dd>
+          <dt>Bengkel</dt>
+          <dd>{pesanan.bengkel}</dd>
           <dt>Jenis produk</dt>
           <dd>{pesanan.jenis_produk}</dd>
           <dt>Desain</dt>
@@ -56,7 +58,7 @@ function IsiDetail({ id }) {
           <dt>Jumlah</dt>
           <dd>{pesanan.jumlah} unit</dd>
           <dt>Harga per unit</dt>
-          <dd>{formatRupiah(pesanan.harga_per_unit)}</dd>
+          <dd>{formatHarga(pesanan.harga_per_unit)}</dd>
           <dt>Tanggal pesan</dt>
           <dd>{formatTanggal(pesanan.tanggal_pesan)}</dd>
           <dt>Tenggat kirim</dt>
@@ -66,17 +68,14 @@ function IsiDetail({ id }) {
           {pesanan.keterangan_kirim && <dt>Keterangan kirim</dt>}
           {pesanan.keterangan_kirim && <dd>{pesanan.keterangan_kirim}</dd>}
         </dl>
-        {pesanan.status === 'Menunggu pembagian' && (
-          <div className="baris-tombol">
-            <Link href={`/admin/pesanan/${pesanan.id}/bagi`} className="tombol tombol-utama">
-              Bagi ke Bengkel
-            </Link>
-          </div>
-        )}
+        <div className="baris-foto">
+          <FotoTampil src={pesanan.foto_referensi} alt={`Foto referensi ${pesanan.nama_produk}`} judul="Foto referensi dari eksportir" />
+          <FotoTampil src={pesanan.desain?.foto} alt={`Gambar desain ${pesanan.desain?.nama}`} judul="Gambar desain" />
+        </div>
       </section>
       <section className="kotak">
-        <h2>Progres per bengkel</h2>
-        <TabelProgres progres={pesanan.progres} />
+        <h2>Progres di bengkel</h2>
+        <KotakProgres progres={pesanan.progres} />
       </section>
       <Link href="/admin/pesanan" className="tombol tombol-kedua">
         Kembali
@@ -85,7 +84,7 @@ function IsiDetail({ id }) {
   )
 }
 
-// Halaman H-05 Detail Pesanan admin: data pesanan, tabel progres per bengkel, tombol Bagi ke Bengkel jika Menunggu pembagian (FR-21, FR-24, FR-25).
+// Halaman H-05 Detail Pesanan admin: data pesanan dan progres di bengkel (FR-21, FR-24).
 // Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanDetailPesananAdmin({ params }) {
   return (

@@ -12,24 +12,20 @@ const MENU = {
   admin: [
     { ke: '/admin', label: 'Dashboard', akhir: true },
     { ke: '/admin/pesanan', label: 'Pesanan' },
-    { ke: '/admin/verifikasi', label: 'Verifikasi Batch' },
+    { ke: '/admin/permintaan', label: 'Permintaan Bahan' },
     { ke: '/admin/inspeksi', label: 'Inspeksi' },
-    { ke: '/admin/pengiriman', label: 'Pengiriman' },
     { ke: '/admin/pemasok', label: 'Pemasok' }
   ],
   perajin: [
     { ke: '/perajin', label: 'Beranda', akhir: true },
-    { ke: '/perajin/penugasan', label: 'Penugasan' },
-    { ke: '/perajin/batch', label: 'Batch Bahan' },
+    { ke: '/perajin/penugasan', label: 'Pesanan Masuk' },
     { ke: '/perajin/desain', label: 'Desain Saya' },
-    { ke: '/perajin/margin', label: 'Margin' },
     { ke: '/perajin/profil', label: 'Profil Bengkel' }
   ],
   eksportir: [
     { ke: '/eksportir', label: 'Pesanan Saya', akhir: true },
-    { ke: '/eksportir/pesanan/baru', label: 'Buat Pesanan' },
-    { ke: '/eksportir/bengkel', label: 'Direktori Bengkel' },
-    { ke: '/eksportir/desain', label: 'Katalog Desain' }
+    { ke: '/eksportir/desain', label: 'Katalog Desain' },
+    { ke: '/eksportir/bengkel', label: 'Direktori Bengkel' }
   ]
 }
 

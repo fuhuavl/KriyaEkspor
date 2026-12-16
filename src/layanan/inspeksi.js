@@ -17,9 +17,10 @@ export async function daftarMenungguInspeksi() {
       id: true,
       pesanan_id: true,
       jumlah: true,
+      foto_hasil: true,
+      catatan: true,
       bengkel: { select: { id: true, nama: true, lokasi: true } },
       pesanan: { select: { nama_produk: true, spesifikasi: true } },
-      batch: { select: { id: true, jenis_bahan: true, status: true } },
       _count: { select: { inspeksi: true } }
     }
   })
@@ -32,7 +33,7 @@ export async function daftarMenungguInspeksi() {
 export async function simpanInspeksi(pengguna, data) {
   const id = Number(rapikan(data?.penugasan_id))
   if (!Number.isInteger(id) || id < 1) return TIDAK_DITEMUKAN
-  const isian = { catatan: rapikan(data?.catatan) ?? '', foto: data?.foto || null }
+  const isian = { catatan: rapikan(data?.catatan) ?? '', foto: null }
   for (const butir of BUTIR_INSPEKSI) isian[butir.nama] = data?.[butir.nama]
 
   return prisma.$transaction(async (tx) => {

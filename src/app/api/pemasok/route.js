@@ -1,4 +1,4 @@
-// GET /api/pemasok — daftar pemasok (FR-15, FR-29). Admin, perajin.
+// GET /api/pemasok — daftar pemasok (FR-29). Admin, perajin.
 // POST /api/pemasok — tambah pemasok (FR-29). Admin.
 import { daftarPemasok, tambahPemasok } from '@/layanan/pemasok.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
@@ -6,7 +6,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
-// Handler GET /api/pemasok — daftar pemasok (FR-15, FR-29). Admin, perajin.
+// Handler GET /api/pemasok — daftar pemasok (FR-29). Admin, perajin.
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['admin', 'perajin'])

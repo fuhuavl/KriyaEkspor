@@ -58,6 +58,7 @@ function IsiDaftar() {
                 <th>Kode</th>
                 <th>Eksportir</th>
                 <th>Produk</th>
+                <th>Bengkel</th>
                 <th>Jumlah</th>
                 <th>Tanggal pesan</th>
                 <th>Tenggat</th>
@@ -71,6 +72,7 @@ function IsiDaftar() {
                   <td>{kodeTampil('PSN', pesanan.id)}</td>
                   <td>{pesanan.eksportir}</td>
                   <td>{pesanan.nama_produk}</td>
+                  <td>{pesanan.bengkel}</td>
                   <td>{pesanan.jumlah} unit</td>
                   <td>{formatTanggal(pesanan.tanggal_pesan)}</td>
                   <td>{formatTanggal(pesanan.tenggat)}</td>

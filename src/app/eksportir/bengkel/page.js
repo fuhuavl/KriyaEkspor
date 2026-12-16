@@ -1,10 +1,12 @@
 'use client'
-// H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel (FR-22).
-// Angka kapasitas pasti dan harga pokok tidak pernah ditampilkan (Bagian 8.12).
+// H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel dengan status open/close order (FR-22).
+// Dari sini eksportir melihat desain bengkel atau membuat pesanan custom.
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
+import LabelStatus from '@/komponen/LabelStatus.js'
 import { panggilApi } from '@/lib/api.js'
 import { formatPersen, kodeTampil } from '@/lib/format.js'
 import { JENIS_PRODUK, LOKASI_BENGKEL } from '@/aturan/nilai.js'
@@ -26,7 +28,7 @@ function Saring({ nama, label, nilai, daftar, onChange }) {
   )
 }
 
-// Isi halaman H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel (FR-22). Angka kapasitas pasti dan harga pokok tidak pernah ditampilkan (Bagian 8.12).
+// Isi halaman H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel dengan status open/close order (FR-22).
 function IsiDirektori() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -61,14 +63,30 @@ function IsiDirektori() {
             <p className="catatan">
               {kodeTampil('BKL', bengkel.id)} · {bengkel.lokasi} · {bengkel.jenis_produk}
             </p>
+            <p>
+              <LabelStatus status={bengkel.buka_order ? 'Open order' : 'Close order'} />
+            </p>
+            {bengkel.deskripsi && <p>{bengkel.deskripsi}</p>}
             <dl className="data-ringkas">
-              <dt>Kapasitas tersedia</dt>
-              <dd>{bengkel.rentang_kapasitas}</dd>
+              <dt>Desain di katalog</dt>
+              <dd>{bengkel.jumlah_desain}</dd>
               <dt>Lolos inspeksi pertama</dt>
               <dd>{formatPersen(bengkel.lolos_inspeksi_pertama)}</dd>
-              <dt>Batch bukti asal valid</dt>
-              <dd>{formatPersen(bengkel.batch_valid)}</dd>
             </dl>
+            <div className="baris-tombol">
+              {bengkel.jumlah_desain > 0 && (
+                <Link href={`/eksportir/desain?bengkel=${bengkel.id}`} className="tombol tombol-kedua">
+                  Lihat Desain
+                </Link>
+              )}
+              {bengkel.buka_order ? (
+                <Link href={`/eksportir/pesanan/baru?bengkel=${bengkel.id}`} className="tombol tombol-utama">
+                  Pesan Custom
+                </Link>
+              ) : (
+                <p className="catatan">Sedang tutup order, belum bisa dipesan</p>
+              )}
+            </div>
           </section>
         ))}
       </div>
@@ -76,7 +94,7 @@ function IsiDirektori() {
   )
 }
 
-// Halaman H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel (FR-22). Angka kapasitas pasti dan harga pokok tidak pernah ditampilkan (Bagian 8.12).
+// Halaman H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel dengan status open/close order (FR-22).
 // Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanDirektori() {
   return (

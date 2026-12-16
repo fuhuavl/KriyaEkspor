@@ -1,4 +1,4 @@
-// GET /api/bengkel/saya — profil, kapasitas, unit terpakai, sisa kapasitas (FR-08, FR-09).
+// GET /api/bengkel/saya — profil bengkel dan status order (FR-08, FR-09).
 // PUT /api/bengkel/saya — simpan profil (FR-08). Perajin.
 import { profilBengkelSaya, simpanProfil } from '@/layanan/bengkel.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
@@ -6,7 +6,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
-// Handler GET /api/bengkel/saya — profil, kapasitas, unit terpakai, sisa kapasitas (FR-08, FR-09).
+// Handler GET /api/bengkel/saya — profil bengkel dan status order (FR-08, FR-09).
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

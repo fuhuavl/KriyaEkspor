@@ -1,16 +1,15 @@
 'use client'
-// H-08 Daftar Inspeksi: tabel penugasan berstatus Selesai produksi (FR-27).
+// H-08 Daftar Inspeksi: tabel pesanan berstatus Selesai produksi beserta foto hasil perajin (FR-27).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import TabelGeser from '@/komponen/TabelGeser.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
-import LabelStatus from '@/komponen/LabelStatus.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 
-// Isi halaman H-08 Daftar Inspeksi: tabel penugasan berstatus Selesai produksi (FR-27).
+// Isi halaman H-08 Daftar Inspeksi: tabel pesanan berstatus Selesai produksi beserta foto hasil perajin (FR-27).
 function IsiDaftarInspeksi() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -28,17 +27,17 @@ function IsiDaftarInspeksi() {
       <Pesan jenis="error" teks={pesanError} />
       <p className="catatan">Penugasan berikut sudah selesai produksi dan menunggu inspeksi.</p>
       {!daftar && !pesanError && <p>Memuat...</p>}
-      {daftar && daftar.length === 0 && <KotakKosong teks="Tidak ada penugasan yang menunggu inspeksi" />}
+      {daftar && daftar.length === 0 && <KotakKosong teks="Tidak ada pesanan yang menunggu inspeksi" />}
       {daftar && daftar.length > 0 && (
         <TabelGeser>
           <table>
             <thead>
               <tr>
-                <th>Penugasan</th>
+                <th>Kode</th>
                 <th>Bengkel</th>
                 <th>Produk</th>
                 <th>Jumlah</th>
-                <th>Batch</th>
+                <th>Foto hasil</th>
                 <th>Inspeksi ke</th>
                 <th></th>
               </tr>
@@ -53,13 +52,13 @@ function IsiDaftarInspeksi() {
                   </td>
                   <td>{penugasan.jumlah} unit</td>
                   <td>
-                    {penugasan.batch ? (
-                      <>
-                        {kodeTampil('BCH', penugasan.batch.id)} {penugasan.batch.jenis_bahan}{' '}
-                        <LabelStatus status={penugasan.batch.status} />
-                      </>
+                    {penugasan.foto_hasil ? (
+                      <a href={penugasan.foto_hasil} target="_blank" rel="noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img className="foto-kecil" src={penugasan.foto_hasil} alt={`Foto hasil ${kodeTampil('PNG', penugasan.id)}`} />
+                      </a>
                     ) : (
-                      'Batch belum dipilih'
+                      '-'
                     )}
                   </td>
                   <td>{penugasan.inspeksi_ke}</td>
@@ -78,7 +77,7 @@ function IsiDaftarInspeksi() {
   )
 }
 
-// Halaman H-08 Daftar Inspeksi: tabel penugasan berstatus Selesai produksi (FR-27).
+// Halaman H-08 Daftar Inspeksi: tabel pesanan berstatus Selesai produksi beserta foto hasil perajin (FR-27).
 // Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanDaftarInspeksi() {
   return (

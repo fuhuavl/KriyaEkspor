@@ -1,6 +1,6 @@
 # KriyaEkspor
 
-Prototipe aplikasi web untuk konsorsium kerajinan ekspor: pembagian pesanan ke bengkel, status produksi, bukti asal bahan, inspeksi mutu, pengiriman, dan Dashboard MOV. Dibangun dengan Next.js 14 (App Router), Prisma 5 dan SQLite satu berkas (`prisma/dev.db`).
+Prototipe aplikasi web untuk konsorsium kerajinan ekspor: eksportir memesan langsung ke perajin (dari katalog atau custom), perajin menerima, menolak atau meminta bahan, admin meneruskan permintaan bahan ke pemasok dan menginspeksi mutu, lalu Dashboard MOV mengukur hasilnya. Dibangun dengan Next.js 14 (App Router), Prisma 5 dan SQLite satu berkas (`prisma/dev.db`).
 
 ## Prasyarat
 
@@ -18,6 +18,7 @@ Prototipe aplikasi web untuk konsorsium kerajinan ekspor: pembagian pesanan ke b
 | --- | --- |
 | `npm install` | Memasang semua paket (sekali, saat ada internet) |
 | `npx prisma migrate dev --name awal` | Membuat `prisma/dev.db`, tabel, dan data awal |
+| `npx prisma migrate dev` | Menerapkan migrasi baru ke `prisma/dev.db` (jalankan setelah menarik perubahan kode) |
 | `npm run db:reset` | Mengosongkan database dan mengisi ulang data awal |
 | `npm test` | Menjalankan uji otomatis aturan bisnis |
 | `npm run dev` | Menjalankan aplikasi untuk pengembangan |
@@ -46,19 +47,20 @@ Password semua akun: `demo123`.
 8. Opsional, untuk membuka dari HP: jalankan `npm start -- -H 0.0.0.0`, cari alamat IP laptop (`ipconfig` di Windows), lalu buka `http://<IP-laptop>:3000` di HP yang tersambung ke Wi-Fi yang sama. Izinkan Node.js di firewall Windows jika diminta.
 9. Siapkan satu foto JPG di laptop untuk diunggah saat demo.
 
-## Urutan demo (sekitar 13 menit)
+## Urutan demo (sekitar 12 menit)
 
-| Menit | Login sebagai | Yang ditunjukkan | Poin yang dijelaskan |
+| Menit | Login sebagai | Yang ditunjukkan | Masalah yang dijawab |
 | --- | --- | --- | --- |
-| 0–1 | admin | Dashboard MOV dengan nilai awal | Aplikasi dibuat untuk mencapai MOV, bukan sekadar fitur |
-| 1–3 | nusantara | Direktori Bengkel, Katalog Desain tanpa gambar, detail PSN-003 | Transparansi untuk eksportir tanpa membuka harga pokok dan desain |
-| 3–4 | admin | Bagi PSN-003: 12 ke Jati Makmur, 8 ke Ukir Lestari; tunjukkan penolakan jika melebihi kapasitas | Pembagian sesuai kapasitas (masalah M1) |
-| 4–7 | jatimakmur | Detail penugasan dengan watermark desain; nyalakan Simulasi Offline; catat batch dengan foto sebagai draf; ubah status ke Potong sebagai draf; matikan offline; Kirim Semua; isi harga pokok; buka Margin | Offline, bukti asal bahan, privasi harga pokok |
-| 7–9 | admin | Verifikasi BCH-003 Valid; inspeksi PNG-003 dengan satu butir Tidak sesuai dan foto | Bukti asal dan inspeksi seragam |
-| 9–10 | rotansejahtera | PNG-003 Perlu perbaikan, ubah ke Selesai produksi | Alur perbaikan |
-| 10–11 | admin | Inspeksi ke-2 Lolos; Pengiriman PSN-002 | Konsolidasi pengiriman |
-| 11–12 | admin | Dashboard MOV berubah; Unduh Data JSON | Data aplikasi menjadi alat ukur MOV |
-| 12–13 | — | Prisma Studio: tabel Penugasan, Batch dan Inspeksi | Data benar-benar tersimpan di database |
+| 0–1 | admin | Dashboard MOV: empat grafik (nilai awal, sekarang, target) | Keberhasilan diukur dari dampak, bukan jumlah fitur |
+| 1–2 | jatimakmur | Profil Bengkel: tombol Tutup/Buka Order; Desain Saya dengan harga per unit | Kapasitas terlihat (open/close order), karya perajin terlihat pembeli |
+| 2–4 | nusantara | Katalog Desain (foto, harga, open/close); Kriya Dewata close order tidak bisa dipesan; Pesan Desain Ini untuk Kursi Teras; Direktori Bengkel lalu Pesan Custom | Perajin mendapat pembeli baru; pesanan hanya ke bengkel yang sanggup |
+| 4–5 | nusantara | Ubah pesanan baru (masih Menunggu konfirmasi); PSN-003 detail | Spesifikasi dan foto referensi jadi satu acuan; bisa diubah hanya sebelum diterima |
+| 5–7 | ukirlestari | Pesanan Masuk PSN-003 (custom): pilih Terima tapi minta bahan, isi harga, jati 3 m³, lalu Tambah jenis bahan: mahoni 1 m³ | Keputusan perajin: terima, minta bahan, atau tolak dengan alasan. Pesanan custom lalu menunggu eksportir menyetujui harga (nusantara: Setujui Harga) sebelum perajin bisa upload foto dan tandai selesai |
+| 7–8 | admin | Permintaan Bahan: teruskan ke UD Jati Lestari | Admin mengarahkan perajin ke pemasok yang sesuai |
+| 8–9 | ukirlestari | Bahan Sudah Diterima; nyalakan Simulasi Offline; Tandai Selesai Produksi dengan foto (draf); matikan offline; Kirim Semua | Tetap bekerja tanpa internet |
+| 9–11 | admin | Inspeksi PSN-002 (Rotan Sejahtera): lihat foto hasil, satu butir Tidak sesuai + catatan | Standar mutu sama untuk semua bengkel |
+| 11–12 | rotansejahtera | PSN-002 Perlu perbaikan: lihat catatan, unggah foto baru, Tandai Selesai; admin inspeksi ulang Lolos; perajin Tandai Sudah Dikirim; di halaman admin statusnya Kirim; eksportir (nusantara) klik Barang Diterima, pesanan pindah ke Riwayat | Alur perbaikan, pengiriman dan penutupan pesanan |
+| 12 | admin | Dashboard MOV berubah; Unduh Data JSON; opsional Prisma Studio (Pesanan, Penugasan, PermintaanBahan, Inspeksi) | Data aplikasi menjadi alat ukur MOV |
 
 ## Masalah umum dan solusinya
 

@@ -1,18 +1,12 @@
-// Layanan penugasan perajin: daftar, detail, pilih batch, status produksi, harga pokok
-// (FR-10 sampai FR-14) dan ringkasan margin (FR-18). Hanya di server. Penugasan bengkel lain dianggap tidak ada.
+// Layanan pesanan masuk untuk perajin (FR-10 sampai FR-13): daftar, detail dan aksi
+// (terima, tolak, minta bahan, bahan diterima, selesai produksi, sudah dikirim). Hanya di server.
+// Pesanan bengkel lain dianggap tidak ada.
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
-import { bilanganBulat, rapikan, validasiHargaPokok, validasiStatusProduksi } from '@/aturan/validasi.js'
-import { cekStatusProduksi } from '@/aturan/status.js'
-import { ringkasanMargin } from '@/aturan/indikator.js'
+import { rapikan } from '@/aturan/validasi.js'
+import { AKSI_PERAJIN, cekAksi } from '@/aturan/status.js'
 
 const TIDAK_DITEMUKAN = { ok: false, status: 404, pesan: 'Data tidak ditemukan', errors: {} }
-const SUDAH_LOLOS = { ok: false, status: 409, pesan: 'Penugasan sudah lolos inspeksi dan tidak bisa diubah', errors: {} }
-
-// Membungkus errors validasi menjadi jawaban gagal (status 400) dengan pesan error pertama.
-function gagalValidasi(errors) {
-  return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
-}
 
 const SERTAKAN = {
   pesanan: {
@@ -21,17 +15,23 @@ const SERTAKAN = {
       nama_produk: true,
       jenis_produk: true,
       spesifikasi: true,
+      jumlah: true,
       tenggat: true,
       harga_per_unit: true,
+      foto_referensi: true,
+      tanggal_kirim: true,
+      tanggal_diterima: true,
+      keterangan_kirim: true,
+      eksportir: { select: { nama: true } },
       desain: { select: { id: true, nama: true, foto: true } }
     }
   },
   bengkel: { select: { nama: true } },
-  batch: { select: { id: true, jenis_bahan: true, tanggal_terima: true, status: true } },
-  inspeksi: { orderBy: { inspeksi_ke: 'asc' } }
+  inspeksi: { orderBy: { inspeksi_ke: 'asc' } },
+  permintaan_bahan: { orderBy: { id: 'desc' }, include: { pemasok: { select: { nama: true } } } }
 }
 
-// Penugasan milik bengkel perajin yang sedang masuk.
+// Pesanan masuk milik bengkel perajin yang sedang masuk.
 async function ambilPenugasan(pengguna, id) {
   if (!Number.isInteger(id) || id < 1 || !pengguna.bengkel_id) return null
   const penugasan = await prisma.penugasan.findUnique({ where: { id }, include: SERTAKAN })
@@ -39,8 +39,7 @@ async function ambilPenugasan(pengguna, id) {
   return penugasan
 }
 
-// Data untuk bengkel pemilik: harga pokok boleh ikut, gambar desain boleh ikut karena bengkel ini
-// ditugaskan pada pesanan tersebut (Bagian 8.10 langkah 5, Bagian 13.2 aturan 6).
+// Data detail untuk bengkel pemilik.
 function dataPenugasan(penugasan) {
   return {
     id: penugasan.id,
@@ -49,10 +48,10 @@ function dataPenugasan(penugasan) {
     jumlah: penugasan.jumlah,
     status: penugasan.status,
     catatan: penugasan.catatan,
-    batch_id: penugasan.batch_id,
-    batch: penugasan.batch,
-    harga_pokok_per_unit: penugasan.harga_pokok_per_unit,
+    foto_hasil: penugasan.foto_hasil,
     pesanan: penugasan.pesanan,
+    perlu_harga: penugasan.pesanan.harga_per_unit === 0,
+    permintaan: penugasan.permintaan_bahan.map((isi) => ({ ...isi, pemasok: isi.pemasok ? isi.pemasok.nama : null })),
     inspeksi: penugasan.inspeksi.map((inspeksi) => {
       const { petugas_id, ...isi } = inspeksi
       return isi
@@ -60,97 +59,98 @@ function dataPenugasan(penugasan) {
   }
 }
 
-// Simpan perubahan penugasan dan tanggal terakhir aktif bengkel dalam satu transaksi (Bagian 8.7 aturan 8).
-async function simpanDanTandaiAktif(penugasan, data) {
-  await prisma.$transaction([
-    prisma.penugasan.update({ where: { id: penugasan.id }, data }),
-    prisma.bengkel.update({ where: { id: penugasan.bengkel_id }, data: { terakhir_aktif: hariIni() } })
-  ])
-  return { ok: true, data: { id: penugasan.id } }
-}
-
-// Daftar penugasan bengkel sendiri, tenggat paling dekat lebih dulu (Bagian 8.7 aturan 1).
+// Daftar pesanan masuk bengkel sendiri, tenggat paling dekat lebih dulu.
 export async function daftarPenugasan(pengguna) {
   if (!pengguna.bengkel_id) return { ok: true, data: [] }
   const semua = await prisma.penugasan.findMany({
     where: { bengkel_id: pengguna.bengkel_id },
-    include: { pesanan: { select: { nama_produk: true, tenggat: true } } }
+    include: { pesanan: { select: { nama_produk: true, tenggat: true, tanggal_kirim: true, tanggal_diterima: true, eksportir: { select: { nama: true } } } } }
   })
   const data = semua
     .map((penugasan) => ({
       id: penugasan.id,
       pesanan_id: penugasan.pesanan_id,
       nama_produk: penugasan.pesanan.nama_produk,
+      eksportir: penugasan.pesanan.eksportir.nama,
       tenggat: penugasan.pesanan.tenggat,
+      tanggal_kirim: penugasan.pesanan.tanggal_kirim,
+      tanggal_diterima: penugasan.pesanan.tanggal_diterima,
       jumlah: penugasan.jumlah,
-      status: penugasan.status,
-      batch_id: penugasan.batch_id
+      status: penugasan.status
     }))
     .sort((a, b) => a.tenggat.localeCompare(b.tenggat) || a.id - b.id)
   return { ok: true, data }
 }
 
-// Detail satu penugasan milik bengkel perajin yang login.
+// Detail satu pesanan masuk milik bengkel perajin yang login.
 export async function detailPenugasan(pengguna, id) {
   const penugasan = await ambilPenugasan(pengguna, id)
   if (!penugasan) return TIDAK_DITEMUKAN
   return { ok: true, data: dataPenugasan(penugasan) }
 }
 
-// Pilih batch: harus milik bengkel yang sama dan penugasan belum Lolos inspeksi (FR-12).
-export async function pilihBatch(pengguna, id, data) {
+// Menjalankan satu aksi perajin dalam satu transaksi, lalu menandai bengkel aktif hari ini.
+// Juga dipakai saat draf offline dikirim.
+export async function aksiPenugasan(pengguna, id, data) {
   const penugasan = await ambilPenugasan(pengguna, id)
   if (!penugasan) return TIDAK_DITEMUKAN
-  if (penugasan.status === 'Lolos inspeksi') return SUDAH_LOLOS
-  const batchId = rapikan(data?.batch_id)
-  const batch = bilanganBulat(batchId, 1, Number.MAX_SAFE_INTEGER)
-    ? await prisma.batch.findUnique({ where: { id: Number(batchId) } })
-    : null
-  if (!batch || batch.bengkel_id !== penugasan.bengkel_id) {
-    return gagalValidasi({ batch_id: 'Batch tidak ditemukan untuk bengkel ini' })
+  const aksi = rapikan(data?.aksi)
+  const info = {
+    perluHarga: penugasan.pesanan.harga_per_unit === 0,
+    permintaanTerbuka: penugasan.permintaan_bahan.filter((isi) => isi.status !== 'Diterima'),
+    sudahDikirim: Boolean(penugasan.pesanan.tanggal_kirim)
   }
-  return simpanDanTandaiAktif(penugasan, { batch_id: batch.id })
-}
+  const masalah = cekAksi(penugasan, aksi, data || {}, info)
+  if (masalah) return { ok: false, status: masalah.kode, pesan: masalah.pesan, errors: masalah.errors }
 
-// Update status produksi dan catatan (FR-13). Juga dipakai saat draf dikirim (Tahap 5).
-export async function ubahStatusProduksi(pengguna, id, data) {
-  const penugasan = await ambilPenugasan(pengguna, id)
-  if (!penugasan) return TIDAK_DITEMUKAN
-  const statusBaru = rapikan(data?.status)
-  const masalah = cekStatusProduksi(penugasan, statusBaru)
-  if (masalah && masalah.kode === 409) return { ok: false, status: 409, pesan: masalah.pesan, errors: {} }
-  if (masalah) return gagalValidasi({ status: masalah.pesan })
-  const isian = { catatan: rapikan(data?.catatan) ?? '' }
-  const errors = validasiStatusProduksi(isian)
-  if (Object.keys(errors).length > 0) return gagalValidasi(errors)
-  return simpanDanTandaiAktif(penugasan, { status: statusBaru, catatan: isian.catatan })
-}
-
-// Harga pokok per unit; bisa diubah kapan saja (Bagian 8.7 aturan 7).
-export async function simpanHargaPokok(pengguna, id, data) {
-  const penugasan = await ambilPenugasan(pengguna, id)
-  if (!penugasan) return TIDAK_DITEMUKAN
-  const errors = validasiHargaPokok(data || {})
-  if (Object.keys(errors).length > 0) return gagalValidasi(errors)
-  return simpanDanTandaiAktif(penugasan, { harga_pokok_per_unit: Number(rapikan(data.harga_pokok_per_unit)) })
-}
-
-// Ringkasan margin bengkel sendiri (FR-18, Bagian 8.13).
-export async function marginBengkel(pengguna) {
-  if (!pengguna.bengkel_id) return { ok: true, data: { baris: [], rataRata: null } }
-  const semua = await prisma.penugasan.findMany({
-    where: { bengkel_id: pengguna.bengkel_id },
-    orderBy: { id: 'asc' },
-    include: { pesanan: { select: { id: true, nama_produk: true, harga_per_unit: true } } }
-  })
-  const { baris, rataRata } = ringkasanMargin(semua, semua.map((penugasan) => penugasan.pesanan))
-  const data = baris.map((isi, urutan) => ({
-    ...isi,
-    pesanan_id: semua[urutan].pesanan_id,
-    nama_produk: semua[urutan].pesanan.nama_produk,
-    jumlah: semua[urutan].jumlah,
-    harga_per_unit: semua[urutan].pesanan.harga_per_unit,
-    harga_pokok_per_unit: semua[urutan].harga_pokok_per_unit
-  }))
-  return { ok: true, data: { baris: data, rataRata } }
+  const langkah = []
+  const ubahPenugasan = { status: AKSI_PERAJIN[aksi].ke }
+  if (info.perluHarga && penugasan.status === 'Menunggu konfirmasi' && ['terima', 'minta_bahan'].includes(aksi)) {
+    // Pesanan custom: tunggu eksportir menyetujui harga sebelum perajin bekerja.
+    ubahPenugasan.status = 'Menunggu acc harga'
+    langkah.push(prisma.pesanan.update({ where: { id: penugasan.pesanan_id }, data: { harga_per_unit: Number(rapikan(data.harga_per_unit)) } }))
+  }
+  if (aksi === 'tolak') ubahPenugasan.catatan = rapikan(data.alasan)
+  if (aksi === 'minta_bahan') {
+    // Satu baris permintaan per jenis bahan, agar admin bisa meneruskan tiap jenis ke pemasok yang sesuai.
+    for (const isi of data.bahan) {
+      langkah.push(
+        prisma.permintaanBahan.create({
+          data: {
+            penugasan_id: penugasan.id,
+            jenis_bahan: rapikan(isi.jenis_bahan),
+            jumlah: Number(rapikan(isi.jumlah)),
+            satuan: rapikan(isi.satuan),
+            detail: rapikan(isi.detail) ?? '',
+            status: 'Menunggu admin',
+            dibuat: hariIni()
+          }
+        })
+      )
+    }
+  }
+  if (aksi === 'bahan_diterima') {
+    langkah.push(
+      prisma.permintaanBahan.updateMany({
+        where: { id: { in: info.permintaanTerbuka.map((isi) => isi.id) } },
+        data: { status: 'Diterima' }
+      })
+    )
+  }
+  if (aksi === 'selesai') {
+    ubahPenugasan.foto_hasil = data.foto_hasil
+    ubahPenugasan.catatan = rapikan(data.catatan) ?? ''
+  }
+  if (aksi === 'kirim') {
+    langkah.push(
+      prisma.pesanan.update({
+        where: { id: penugasan.pesanan_id },
+        data: { tanggal_kirim: hariIni(), keterangan_kirim: rapikan(data.keterangan_kirim) ?? '' }
+      })
+    )
+  }
+  langkah.push(prisma.penugasan.update({ where: { id: penugasan.id }, data: ubahPenugasan }))
+  langkah.push(prisma.bengkel.update({ where: { id: penugasan.bengkel_id }, data: { terakhir_aktif: hariIni() } }))
+  await prisma.$transaction(langkah)
+  return { ok: true, data: { id: penugasan.id, status: ubahPenugasan.status } }
 }

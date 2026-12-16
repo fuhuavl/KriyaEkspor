@@ -1,13 +1,6 @@
 // Fungsi validasi per form (Bagian 14). Setiap fungsi mengembalikan objek errors,
 // kosong jika semua isian valid. Dipakai di browser dan di server (API).
-import {
-  BUTIR_INSPEKSI,
-  JENIS_BAHAN,
-  JENIS_PRODUK,
-  LOKASI_BENGKEL,
-  SATUAN_VOLUME,
-  STATUS_DOKUMEN_PEMASOK
-} from './nilai.js'
+import { BUTIR_INSPEKSI, JENIS_PRODUK, LOKASI_BENGKEL, STATUS_DOKUMEN_PEMASOK } from './nilai.js'
 import { tambahHari } from '../lib/tanggal.js'
 
 // Membuang spasi di awal dan akhir teks (Bagian 14.1 aturan 1).
@@ -58,21 +51,7 @@ export function validasiProfil(data, info = {}) {
   return errors
 }
 
-// Form Kapasitas (FR-09). unitTerpakai = jumlah unit penugasan aktif bengkel.
-export function validasiKapasitas(data, unitTerpakai = 0) {
-  const errors = {}
-  if (!bilanganBulat(data.kapasitas_per_bulan, 1, 1000)) {
-    errors.kapasitas_per_bulan = 'Kapasitas harus 1–1000 unit'
-  } else if (Number(rapikan(data.kapasitas_per_bulan)) < unitTerpakai) {
-    errors.kapasitas_per_bulan = `Kapasitas tidak boleh lebih kecil dari unit yang sedang dikerjakan (${unitTerpakai} unit)`
-  }
-  if (!bilanganBulat(data.jumlah_pekerja, 1, 200)) {
-    errors.jumlah_pekerja = 'Jumlah pekerja harus 1–200 orang'
-  }
-  return errors
-}
-
-// Form Buat dan Ubah Pesanan (FR-19, FR-20). hariIni berformat YYYY-MM-DD.
+// Form Buat dan Ubah Pesanan (FR-19, FR-20). Harga per unit tidak diisi eksportir. hariIni berformat YYYY-MM-DD.
 export function validasiPesanan(data, hariIni) {
   const errors = {}
   if (panjang(data.nama_produk) < 3) errors.nama_produk = 'Nama produk minimal 3 karakter'
@@ -84,75 +63,17 @@ export function validasiPesanan(data, hariIni) {
     errors.spesifikasi = 'Spesifikasi maksimal 1000 karakter'
   }
   if (!bilanganBulat(data.jumlah, 1, 10000)) errors.jumlah = 'Jumlah harus 1–10.000 unit'
-  if (!bilanganBulat(data.harga_per_unit, 1000, 100000000)) {
-    errors.harga_per_unit = 'Harga per unit harus Rp1.000–Rp100.000.000'
-  }
   const tenggat = String(rapikan(data.tenggat) ?? '')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tenggat) || tenggat < tambahHari(hariIni, 1)) {
     errors.tenggat = 'Tenggat paling cepat besok'
   }
+  if (data.foto_referensi && !fotoValid(data.foto_referensi)) errors.foto_referensi = 'Foto terlalu besar atau tidak valid'
   return errors
 }
 
 // Foto yang dikirim ke server: data URL gambar maksimal 500 KB (Bagian 14.3).
 export function fotoValid(foto) {
   return typeof foto === 'string' && foto.startsWith('data:image/') && foto.length <= 500 * 1024
-}
-
-// Form Catat Batch Bahan (FR-15). Foto dokumen opsional.
-export function validasiBatch(data, hariIni) {
-  const errors = {}
-  if (!JENIS_BAHAN.includes(rapikan(data.jenis_bahan))) errors.jenis_bahan = 'Pilih jenis bahan'
-  const volume = rapikan(data.volume)
-  const angkaVolume = Number(volume)
-  if (volume === '' || volume === null || volume === undefined || !Number.isFinite(angkaVolume) || angkaVolume <= 0) {
-    errors.volume = 'Volume harus lebih dari 0'
-  } else if (angkaVolume > 10000) {
-    errors.volume = 'Volume maksimal 10.000'
-  }
-  if (!SATUAN_VOLUME.includes(rapikan(data.satuan))) errors.satuan = 'Pilih satuan'
-  if (!bilanganBulat(data.pemasok_id, 1, Number.MAX_SAFE_INTEGER)) errors.pemasok_id = 'Pilih pemasok'
-  const tanggal = String(rapikan(data.tanggal_terima) ?? '')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) errors.tanggal_terima = 'Isi tanggal terima'
-  else if (tanggal > hariIni) errors.tanggal_terima = 'Tanggal terima tidak boleh setelah hari ini'
-  if (panjang(data.no_dokumen) > 50) errors.no_dokumen = 'Nomor dokumen maksimal 50 karakter'
-  if (data.foto_dokumen && !fotoValid(data.foto_dokumen)) errors.foto_dokumen = 'Foto terlalu besar atau tidak valid'
-  return errors
-}
-
-// Form Lengkapi Dokumen (FR-16): foto wajib, nomor dokumen opsional.
-export function validasiDokumen(data) {
-  const errors = {}
-  if (panjang(data.no_dokumen) > 50) errors.no_dokumen = 'Nomor dokumen maksimal 50 karakter'
-  if (!data.foto_dokumen) errors.foto_dokumen = 'Foto dokumen wajib diunggah'
-  else if (!fotoValid(data.foto_dokumen)) errors.foto_dokumen = 'Foto terlalu besar atau tidak valid'
-  return errors
-}
-
-// Form Verifikasi Batch (FR-26): catatan wajib jika Tidak valid.
-export function validasiVerifikasi(data) {
-  const errors = {}
-  const keputusan = rapikan(data.keputusan)
-  if (!['Valid', 'Tidak valid'].includes(keputusan)) errors.keputusan = 'Pilih keputusan verifikasi'
-  if (panjang(data.catatan) > 300) errors.catatan = 'Catatan maksimal 300 karakter'
-  else if (keputusan === 'Tidak valid' && panjang(data.catatan) === 0) errors.catatan = 'Tulis alasan batch tidak valid'
-  return errors
-}
-
-// Kotak Harga Pokok (FR-14).
-export function validasiHargaPokok(data) {
-  const errors = {}
-  if (!bilanganBulat(data.harga_pokok_per_unit, 1, 100000000)) {
-    errors.harga_pokok_per_unit = 'Harga pokok harus angka lebih dari 0'
-  }
-  return errors
-}
-
-// Catatan pada Update Status Produksi (FR-13). Aturan status ada di cekStatusProduksi.
-export function validasiStatusProduksi(data) {
-  const errors = {}
-  if (panjang(data.catatan) > 300) errors.catatan = 'Catatan maksimal 300 karakter'
-  return errors
 }
 
 // Form Tambah Pemasok (FR-29). daftarNamaLain: nama pemasok yang sudah ada.
@@ -171,7 +92,7 @@ export function validasiPemasok(data, daftarNamaLain = []) {
 }
 
 // Form Inspeksi Mutu (FR-27). Setiap butir wajib true (Sesuai) atau false (Tidak sesuai).
-// Catatan dan foto wajib jika ada butir Tidak sesuai (Bagian 8.9 langkah 3).
+// Catatan wajib jika ada butir Tidak sesuai. Foto hasil dikirim perajin, bukan admin.
 export function validasiInspeksi(data) {
   const errors = {}
   const nilaiButir = BUTIR_INSPEKSI.map((butir) => data[butir.nama])
@@ -181,12 +102,10 @@ export function validasiInspeksi(data) {
   const adaTidakSesuai = nilaiButir.includes(false)
   if (panjang(data.catatan) > 300) errors.catatan = 'Catatan maksimal 300 karakter'
   else if (adaTidakSesuai && panjang(data.catatan) === 0) errors.catatan = 'Catatan wajib diisi jika ada butir tidak sesuai'
-  if (data.foto && !fotoValid(data.foto)) errors.foto = 'Foto terlalu besar atau tidak valid'
-  else if (adaTidakSesuai && !data.foto) errors.foto = 'Foto wajib diunggah jika ada butir tidak sesuai'
   return errors
 }
 
-// Form Tambah Desain (FR-17): foto wajib.
+// Form Tambah Desain (FR-17): foto dan harga per unit wajib.
 export function validasiDesain(data) {
   const errors = {}
   if (panjang(data.nama) < 3) errors.nama = 'Nama desain minimal 3 karakter'
@@ -194,25 +113,9 @@ export function validasiDesain(data) {
   if (!JENIS_PRODUK.includes(rapikan(data.jenis_produk))) errors.jenis_produk = 'Pilih jenis produk'
   if (panjang(data.deskripsi) < 10) errors.deskripsi = 'Deskripsi minimal 10 karakter'
   else if (panjang(data.deskripsi) > 300) errors.deskripsi = 'Deskripsi maksimal 300 karakter'
+  if (!bilanganBulat(data.harga_per_unit, 1000, 100000000)) errors.harga_per_unit = 'Harga per unit harus Rp1.000–Rp100.000.000'
   if (!data.foto) errors.foto = 'Foto desain wajib diunggah'
   else if (!fotoValid(data.foto)) errors.foto = 'Foto terlalu besar atau tidak valid'
   return errors
 }
 
-// Tanggal kirim: wajib, tidak sebelum tanggal pesan, tidak setelah hari ini (Bagian 8.11 langkah 5).
-export function errorTanggalKirim(tanggalKirim, tanggalPesan, hariIni) {
-  const tanggal = String(rapikan(tanggalKirim) ?? '')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return 'Isi tanggal kirim'
-  if (tanggal < tanggalPesan) return 'Tanggal kirim tidak boleh sebelum tanggal pesan'
-  if (tanggal > hariIni) return 'Tanggal kirim tidak boleh setelah hari ini'
-  return null
-}
-
-// Form Catat Pengiriman (FR-28). Status pesanan diperiksa di cekPengiriman.
-export function validasiPengiriman(data, tanggalPesan, hariIni) {
-  const errors = {}
-  const galatTanggal = errorTanggalKirim(data.tanggal_kirim, tanggalPesan, hariIni)
-  if (galatTanggal) errors.tanggal_kirim = galatTanggal
-  if (panjang(data.keterangan_kirim) > 200) errors.keterangan_kirim = 'Keterangan maksimal 200 karakter'
-  return errors
-}

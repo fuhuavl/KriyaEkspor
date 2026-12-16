@@ -1,5 +1,5 @@
 // GET /api/pesanan/[id] — detail pesanan dan progres per bengkel (FR-21). Admin, eksportir pemilik.
-// PUT /api/pesanan/[id] — ubah pesanan selama Menunggu pembagian (FR-20). Eksportir pemilik.
+// PUT /api/pesanan/[id] — ubah pesanan selama Menunggu konfirmasi perajin (FR-20). Eksportir pemilik.
 import { detailPesanan, ubahPesanan } from '@/layanan/pesanan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
@@ -19,7 +19,7 @@ export async function GET(request, { params }) {
   }
 }
 
-// Handler PUT /api/pesanan/[id] — ubah pesanan selama Menunggu pembagian (FR-20). Eksportir pemilik.
+// Handler PUT /api/pesanan/[id] — ubah pesanan selama Menunggu konfirmasi perajin (FR-20). Eksportir pemilik.
 export async function PUT(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['eksportir'])

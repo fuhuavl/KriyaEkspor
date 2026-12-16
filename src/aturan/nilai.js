@@ -13,22 +13,25 @@ export const SATUAN_VOLUME = ['m³', 'kg']
 
 export const STATUS_DOKUMEN_PEMASOK = ['Lengkap', 'Dalam proses']
 
+// Status pesanan di sisi perajin (satu pesanan = satu bengkel).
 export const STATUS_PENUGASAN = [
-  'Belum mulai',
-  'Potong',
-  'Rakit',
-  'Amplas',
-  'Finishing',
+  'Menunggu konfirmasi',
+  'Menunggu acc harga',
+  'Menunggu bahan',
+  'Dalam proses',
   'Selesai produksi',
   'Perlu perbaikan',
-  'Lolos inspeksi'
+  'Lolos inspeksi',
+  'Ditolak',
+  'Dibatalkan'
 ]
 
-export const STATUS_BATCH = ['Dokumen dalam proses', 'Menunggu verifikasi', 'Valid', 'Tidak valid']
+// Status permintaan bahan dari perajin ke admin.
+export const STATUS_PERMINTAAN = ['Menunggu admin', 'Diteruskan ke pemasok', 'Diterima']
 
 export const HASIL_INSPEKSI = ['Lolos', 'Tidak lolos']
 
-export const STATUS_PESANAN = ['Menunggu pembagian', 'Dalam produksi', 'Siap dikirim', 'Dikirim']
+export const STATUS_PESANAN = ['Menunggu konfirmasi', 'Menunggu acc harga', 'Menunggu bahan', 'Dalam produksi', 'Kirim', 'Dikirim', 'Selesai', 'Ditolak perajin', 'Dibatalkan']
 
 // Lima butir checklist inspeksi (Bagian 8.9 langkah 2), sesuai kolom tabel Inspeksi.
 export const BUTIR_INSPEKSI = [
@@ -50,7 +53,7 @@ export function berandaRole(role) {
   return BERANDA_ROLE[role] || '/login'
 }
 
-// Status yang boleh dipilih perajin (Bagian 8.7 aturan 5). Perlu perbaikan dan
-// Lolos inspeksi hanya diberikan oleh hasil inspeksi.
-export const STATUS_PRODUKSI = STATUS_PENUGASAN.slice(0, 6)
 
+
+// Status pesanan yang sudah tidak berjalan lagi; ditampilkan di bagian Riwayat.
+export const STATUS_RIWAYAT = ['Selesai', 'Ditolak perajin', 'Dibatalkan']

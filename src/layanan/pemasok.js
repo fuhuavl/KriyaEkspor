@@ -1,5 +1,5 @@
 // Layanan pemasok: daftar, tambah, ubah status dokumen (FR-29). Hanya di server.
-// Pemasok tidak dapat dihapus agar riwayat batch tetap utuh (Bagian 8.14 aturan 4).
+// Pemasok tidak dapat dihapus agar riwayat permintaan bahan tetap utuh.
 import { prisma } from '@/lib/prisma.js'
 import { rapikan, validasiPemasok } from '@/aturan/validasi.js'
 import { STATUS_DOKUMEN_PEMASOK } from '@/aturan/nilai.js'
@@ -11,13 +11,13 @@ function gagalValidasi(errors) {
   return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
 }
 
-// Daftar semua pemasok urut nama beserta jumlah batch yang memakainya.
+// Daftar semua pemasok urut nama beserta jumlah permintaan bahan yang diteruskan kepadanya.
 export async function daftarPemasok() {
   const semua = await prisma.pemasok.findMany({
     orderBy: { nama: 'asc' },
-    include: { _count: { select: { batch: true } } }
+    include: { _count: { select: { permintaan_bahan: true } } }
   })
-  const data = semua.map(({ _count, ...pemasok }) => ({ ...pemasok, jumlah_batch: _count.batch }))
+  const data = semua.map(({ _count, ...pemasok }) => ({ ...pemasok, jumlah_permintaan: _count.permintaan_bahan }))
   return { ok: true, data }
 }
 

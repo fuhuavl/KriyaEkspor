@@ -1,5 +1,5 @@
 'use client'
-// H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu pembagian (FR-20).
+// H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu konfirmasi perajin (FR-20).
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
@@ -12,15 +12,14 @@ import { kodeTampil } from '@/lib/format.js'
 function isianAwal(pesanan) {
   return {
     nama_produk: pesanan.nama_produk,
-    jenis_produk: pesanan.jenis_produk,
     spesifikasi: pesanan.spesifikasi,
     jumlah: String(pesanan.jumlah),
-    harga_per_unit: String(pesanan.harga_per_unit),
-    tenggat: pesanan.tenggat
+    tenggat: pesanan.tenggat,
+    foto_referensi: pesanan.foto_referensi
   }
 }
 
-// Isi halaman H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu pembagian (FR-20).
+// Isi halaman H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu konfirmasi perajin (FR-20).
 function IsiUbah({ id }) {
   const [pesanan, setPesanan] = useState(null)
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
@@ -74,17 +73,17 @@ function IsiUbah({ id }) {
     <>
       <h1>Ubah Pesanan {kodeTampil('PSN', pesanan.id)}</h1>
       <Pesan jenis={pesan.jenis} teks={pesan.teks} />
-      {pesanan.status === 'Menunggu pembagian' ? (
-        <FormPesanan key={versi} awal={isianAwal(pesanan)} labelTombol="Simpan Perubahan" onSimpan={simpan} />
+      {pesanan.bisa_diubah ? (
+        <FormPesanan key={versi} awal={isianAwal(pesanan)} jenisProduk={pesanan.jenis_produk} labelTombol="Simpan Perubahan" onSimpan={simpan} />
       ) : (
-        <p className="kotak">Spesifikasi terkunci karena pesanan sudah dibagi ke bengkel</p>
+        <p className="kotak">Spesifikasi terkunci karena pesanan sudah diterima perajin</p>
       )}
       {kembali}
     </>
   )
 }
 
-// Halaman H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu pembagian (FR-20).
+// Halaman H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu konfirmasi perajin (FR-20).
 // Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanUbahPesanan({ params }) {
   return (

@@ -8,8 +8,50 @@ import LabelStatus from '@/komponen/LabelStatus.js'
 import TabelGeser from '@/komponen/TabelGeser.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
 import { panggilApi } from '@/lib/api.js'
-import { formatRupiah, kodeTampil } from '@/lib/format.js'
+import { formatHarga, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
+import { STATUS_RIWAYAT } from '@/aturan/nilai.js'
+
+// Tabel pesanan; dipakai untuk bagian berjalan dan Riwayat.
+function TabelPesanan({ daftar, kosong }) {
+  if (daftar.length === 0) return <KotakKosong teks={kosong} />
+  return (
+    <TabelGeser>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Produk</th>
+            <th>Bengkel</th>
+            <th>Jumlah</th>
+            <th>Harga per unit</th>
+            <th>Tenggat</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {daftar.map((pesanan) => (
+            <tr key={pesanan.id}>
+              <td>{kodeTampil('PSN', pesanan.id)}</td>
+              <td>{pesanan.nama_produk}</td>
+              <td>{pesanan.bengkel}</td>
+              <td>{pesanan.jumlah} unit</td>
+              <td>{formatHarga(pesanan.harga_per_unit)}</td>
+              <td>{formatTanggal(pesanan.tenggat)}</td>
+              <td>
+                <LabelStatus status={pesanan.status} />
+              </td>
+              <td>
+                <Link href={`/eksportir/pesanan/${pesanan.id}`}>Detail</Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TabelGeser>
+  )
+}
 
 // Isi halaman H-22 Pesanan Saya: tabel pesanan milik eksportir dengan status (FR-21).
 function DaftarPesanan() {
@@ -35,38 +77,12 @@ function DaftarPesanan() {
       {!daftar && !pesanError && <p>Memuat...</p>}
       {daftar && daftar.length === 0 && <KotakKosong teks="Belum ada pesanan" />}
       {daftar && daftar.length > 0 && (
-        <TabelGeser>
-          <table>
-            <thead>
-              <tr>
-                <th>Kode</th>
-                <th>Produk</th>
-                <th>Jumlah</th>
-                <th>Harga per unit</th>
-                <th>Tenggat</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {daftar.map((pesanan) => (
-                <tr key={pesanan.id}>
-                  <td>{kodeTampil('PSN', pesanan.id)}</td>
-                  <td>{pesanan.nama_produk}</td>
-                  <td>{pesanan.jumlah} unit</td>
-                  <td>{formatRupiah(pesanan.harga_per_unit)}</td>
-                  <td>{formatTanggal(pesanan.tenggat)}</td>
-                  <td>
-                    <LabelStatus status={pesanan.status} />
-                  </td>
-                  <td>
-                    <Link href={`/eksportir/pesanan/${pesanan.id}`}>Detail</Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TabelGeser>
+        <>
+          <h2>Pesanan berjalan</h2>
+          <TabelPesanan daftar={daftar.filter((p) => !STATUS_RIWAYAT.includes(p.status))} kosong="Tidak ada pesanan berjalan" />
+          <h2>Riwayat</h2>
+          <TabelPesanan daftar={daftar.filter((p) => STATUS_RIWAYAT.includes(p.status))} kosong="Belum ada pesanan selesai" />
+        </>
       )}
     </>
   )

@@ -1,15 +1,18 @@
 'use client'
-// H-27 Katalog Desain: kartu desain tanpa gambar dan tombol Pesan Desain Ini (FR-23).
+// H-27 Katalog Desain: kartu desain dengan foto, harga per unit, bengkel dan status order (FR-23).
+// ?bengkel=<id> dari Direktori menampilkan desain satu bengkel saja.
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
+import FotoTampil from '@/komponen/FotoTampil.js'
+import LabelStatus from '@/komponen/LabelStatus.js'
 import { panggilApi } from '@/lib/api.js'
-import { kodeTampil } from '@/lib/format.js'
+import { formatRupiah, kodeTampil } from '@/lib/format.js'
 
-// Isi halaman H-27 Katalog Desain: kartu desain tanpa gambar dan tombol Pesan Desain Ini (FR-23).
-function IsiKatalog() {
+// Isi halaman Katalog Desain.
+function IsiKatalog({ bengkelId }) {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
 
@@ -20,24 +23,39 @@ function IsiKatalog() {
     })
   }, [])
 
+  const tampil = (daftar || []).filter((desain) => !bengkelId || String(desain.bengkel.id) === String(bengkelId))
+
   return (
     <>
       <h1>Katalog Desain</h1>
+      {bengkelId && tampil[0] && (
+        <p className="catatan">
+          Desain dari {tampil[0].bengkel.nama} · <Link href="/eksportir/desain">Lihat semua desain</Link>
+        </p>
+      )}
       <Pesan jenis="error" teks={pesanError} />
       {!daftar && !pesanError && <p>Memuat...</p>}
-      {daftar && daftar.length === 0 && <KotakKosong teks="Belum ada desain" />}
+      {daftar && tampil.length === 0 && <KotakKosong teks="Belum ada desain" />}
       <div className="daftar-kartu">
-        {(daftar || []).map((desain) => (
+        {tampil.map((desain) => (
           <section key={desain.id} className="kotak">
-            <div className="tempat-gambar">Gambar hanya dapat dilihat bengkel pemilik dan bengkel yang ditugaskan</div>
+            <FotoTampil src={desain.foto} alt={`Gambar desain ${desain.nama}`} />
             <h2>{desain.nama}</h2>
             <p className="catatan">
               {kodeTampil('DSN', desain.id)} · {desain.jenis_produk} · {desain.bengkel.nama}
             </p>
             <p>{desain.deskripsi}</p>
-            <Link href={`/eksportir/pesanan/baru?desain=${desain.id}`} className="tombol tombol-utama">
-              Pesan Desain Ini
-            </Link>
+            <p>
+              <strong>{formatRupiah(desain.harga_per_unit)}</strong> per unit ·{' '}
+              <LabelStatus status={desain.bengkel.buka_order ? 'Open order' : 'Close order'} />
+            </p>
+            {desain.bengkel.buka_order ? (
+              <Link href={`/eksportir/pesanan/baru?desain=${desain.id}`} className="tombol tombol-utama">
+                Pesan Desain Ini
+              </Link>
+            ) : (
+              <p className="catatan">Bengkel sedang tutup order</p>
+            )}
           </section>
         ))}
       </div>
@@ -45,12 +63,11 @@ function IsiKatalog() {
   )
 }
 
-// Halaman H-27 Katalog Desain: kartu desain tanpa gambar dan tombol Pesan Desain Ini (FR-23).
-// Dilindungi HalamanTerlindungi (hanya role eksportir).
-export default function HalamanKatalogDesain() {
+// Halaman Katalog Desain. Dilindungi HalamanTerlindungi (hanya role eksportir).
+export default function HalamanKatalogDesain({ searchParams }) {
   return (
     <HalamanTerlindungi role="eksportir">
-      <IsiKatalog />
+      <IsiKatalog bengkelId={searchParams?.bengkel} />
     </HalamanTerlindungi>
   )
 }

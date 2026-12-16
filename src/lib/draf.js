@@ -4,8 +4,7 @@
 export const KUNCI_DRAF = 'kriyaekspor_draf'
 
 export const NAMA_JENIS_DRAF = {
-  batch: 'Catat batch bahan',
-  status_produksi: 'Update status produksi',
+  aksi_pesanan: 'Ubah status pesanan',
   inspeksi: 'Inspeksi mutu'
 }
 
@@ -76,10 +75,9 @@ export function hapusSemuaDraf() {
 
 // API yang sama dengan form aslinya (Bagian 8.3 langkah 7).
 export function tujuanDraf(draf) {
-  if (draf.jenis === 'batch') return { alamat: '/api/batch', metode: 'POST', data: draf.data }
-  if (draf.jenis === 'status_produksi') {
+  if (draf.jenis === 'aksi_pesanan') {
     const { penugasan_id, ...data } = draf.data
-    return { alamat: `/api/penugasan/${penugasan_id}/status`, metode: 'PUT', data }
+    return { alamat: `/api/penugasan/${penugasan_id}/aksi`, metode: 'PUT', data }
   }
   return { alamat: '/api/inspeksi', metode: 'POST', data: draf.data }
 }

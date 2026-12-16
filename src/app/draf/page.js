@@ -9,13 +9,12 @@ import { panggilApi } from '@/lib/api.js'
 import { catatGagal, daftarDraf, hapusDraf, NAMA_JENIS_DRAF, tujuanDraf } from '@/lib/draf.js'
 import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
-import { hasilChecklist } from '@/aturan/status.js'
+import { AKSI_PERAJIN, hasilChecklist } from '@/aturan/status.js'
 
 // Ringkasan isi draf agar mudah dikenali.
 function ringkasan(draf) {
   const data = draf.data
-  if (draf.jenis === 'batch') return `${data.jenis_bahan} ${data.volume} ${data.satuan}, terima ${formatTanggal(data.tanggal_terima)}`
-  if (draf.jenis === 'status_produksi') return `${kodeTampil('PNG', data.penugasan_id)} menjadi ${data.status}`
+  if (draf.jenis === 'aksi_pesanan') return `${kodeTampil('PNG', data.penugasan_id)}: ${AKSI_PERAJIN[data.aksi]?.nama || data.aksi}`
   return `${kodeTampil('PNG', data.penugasan_id)}, hasil ${hasilChecklist(data)}`
 }
 

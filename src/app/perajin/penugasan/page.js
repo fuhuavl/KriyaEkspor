@@ -1,5 +1,5 @@
 'use client'
-// H-14 Daftar Penugasan: aktif (tenggat paling dekat lebih dulu) dan Selesai (FR-10).
+// H-14 Pesanan Masuk: menunggu konfirmasi, sedang berjalan, serta selesai dan ditolak (FR-10).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
@@ -12,7 +12,7 @@ import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 import { penugasanAktif } from '@/aturan/indikator.js'
 
-// Tabel daftar penugasan (kode, pesanan, produk, jumlah, tenggat, status) dengan tautan ke detail.
+// Tabel pesanan masuk (kode, pesanan, produk, eksportir, jumlah, tenggat, status) dengan tautan ke detail.
 function TabelPenugasan({ daftar, teksKosong }) {
   if (daftar.length === 0) return <KotakKosong teks={teksKosong} />
   return (
@@ -23,6 +23,7 @@ function TabelPenugasan({ daftar, teksKosong }) {
             <th>Kode</th>
             <th>Pesanan</th>
             <th>Produk</th>
+            <th>Eksportir</th>
             <th>Jumlah</th>
             <th>Tenggat</th>
             <th>Status</th>
@@ -35,6 +36,7 @@ function TabelPenugasan({ daftar, teksKosong }) {
               <td>{kodeTampil('PNG', penugasan.id)}</td>
               <td>{kodeTampil('PSN', penugasan.pesanan_id)}</td>
               <td>{penugasan.nama_produk}</td>
+              <td>{penugasan.eksportir}</td>
               <td>{penugasan.jumlah} unit</td>
               <td>{formatTanggal(penugasan.tenggat)}</td>
               <td>
@@ -51,7 +53,7 @@ function TabelPenugasan({ daftar, teksKosong }) {
   )
 }
 
-// Isi halaman H-14 Daftar Penugasan: aktif (tenggat paling dekat lebih dulu) dan Selesai (FR-10).
+// Isi halaman H-14 Pesanan Masuk.
 function IsiDaftar() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -65,20 +67,27 @@ function IsiDaftar() {
 
   return (
     <>
-      <h1>Penugasan</h1>
+      <h1>Pesanan Masuk</h1>
       <Pesan jenis="error" teks={pesanError} />
       {!daftar && !pesanError && <p>Memuat...</p>}
       {daftar && (
         <>
           <section className="kotak">
-            <h2>Aktif</h2>
-            <TabelPenugasan daftar={daftar.filter(penugasanAktif)} teksKosong="Belum ada penugasan aktif" />
+            <h2>Menunggu konfirmasi</h2>
+            <TabelPenugasan daftar={daftar.filter((isi) => isi.status === 'Menunggu konfirmasi')} teksKosong="Tidak ada pesanan baru" />
           </section>
           <section className="kotak">
-            <h2>Selesai</h2>
+            <h2>Sedang berjalan</h2>
             <TabelPenugasan
-              daftar={daftar.filter((penugasan) => !penugasanAktif(penugasan))}
-              teksKosong="Belum ada penugasan yang lolos inspeksi"
+              daftar={daftar.filter((isi) => isi.status !== 'Menunggu konfirmasi' && (penugasanAktif(isi) || (isi.status === 'Lolos inspeksi' && !isi.tanggal_kirim)))}
+              teksKosong="Tidak ada pesanan yang sedang berjalan"
+            />
+          </section>
+          <section className="kotak">
+            <h2>Sudah dikirim, ditolak atau dibatalkan</h2>
+            <TabelPenugasan
+              daftar={daftar.filter((isi) => ['Ditolak', 'Dibatalkan'].includes(isi.status) || (isi.status === 'Lolos inspeksi' && isi.tanggal_kirim))}
+              teksKosong="Belum ada pesanan yang dikirim, ditolak atau dibatalkan"
             />
           </section>
         </>
@@ -87,7 +96,7 @@ function IsiDaftar() {
   )
 }
 
-// Halaman H-14 Daftar Penugasan: aktif (tenggat paling dekat lebih dulu) dan Selesai (FR-10).
+// Halaman H-14 Pesanan Masuk.
 // Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanDaftarPenugasan() {
   return (

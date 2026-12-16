@@ -1,23 +1,26 @@
-// Label berwarna untuk status penugasan, batch, pesanan dan inspeksi (Bagian 10.5).
+// Label berwarna untuk status pesanan, pesanan masuk, permintaan bahan dan inspeksi (Bagian 10.5).
 const WARNA = {
-  'Menunggu pembagian': 'abu',
-  'Belum mulai': 'abu',
-  'Dokumen dalam proses': 'abu',
+  'Menunggu konfirmasi': 'kuning',
+  'Menunggu acc harga': 'kuning',
+  'Menunggu bahan': 'kuning',
+  'Menunggu admin': 'kuning',
+  'Dalam proses': 'biru',
   'Dalam produksi': 'biru',
-  Potong: 'biru',
-  Rakit: 'biru',
-  Amplas: 'biru',
-  Finishing: 'biru',
-  'Menunggu verifikasi': 'biru',
-  'Selesai produksi': 'kuning',
-  'Siap dikirim': 'kuning',
+  'Diteruskan ke pemasok': 'biru',
+  'Selesai produksi': 'biru',
   'Perlu perbaikan': 'merah',
-  'Tidak valid': 'merah',
   'Tidak lolos': 'merah',
+  Ditolak: 'merah',
+  'Ditolak perajin': 'merah',
+  Dibatalkan: 'merah',
   'Lolos inspeksi': 'hijau',
+  'Kirim': 'hijau',
   Lolos: 'hijau',
-  Valid: 'hijau',
-  Dikirim: 'hijau'
+  Diterima: 'hijau',
+  Dikirim: 'hijau',
+  Selesai: 'hijau',
+  'Open order': 'hijau',
+  'Close order': 'abu'
 }
 
 // Menampilkan teks status sebagai label berwarna sesuai tabel WARNA (abu, biru, kuning, merah, hijau).

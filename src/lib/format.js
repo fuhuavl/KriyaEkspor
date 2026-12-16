@@ -19,3 +19,9 @@ export function kodeTampil(awalan, id) {
   if (id === null || id === undefined) return '-'
   return `${awalan}-${String(id).padStart(3, '0')}`
 }
+
+// Harga pesanan: 0 berarti pesanan custom yang harganya belum diisi perajin.
+export function formatHarga(angka) {
+  if (Number(angka) === 0) return 'Menunggu harga dari perajin'
+  return formatRupiah(angka)
+}

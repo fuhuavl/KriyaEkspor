@@ -1,74 +1,94 @@
 // Aturan status (Bagian 8). Fungsi murni tanpa Prisma, dipakai browser dan server.
-import { BUTIR_INSPEKSI, STATUS_PRODUKSI } from './nilai.js'
-import { bilanganBulat, errorTanggalKirim, validasiInspeksi } from './validasi.js'
+// Alur: eksportir memesan langsung ke satu bengkel; perajin menerima, menolak atau meminta bahan;
+// perajin menandai selesai dengan foto hasil; admin menginspeksi; perajin menandai sudah dikirim.
+import { BUTIR_INSPEKSI, JENIS_BAHAN, SATUAN_VOLUME } from './nilai.js'
+import { bilanganBulat, fotoValid, rapikan, validasiInspeksi } from './validasi.js'
 
-// Status pesanan dihitung, tidak disimpan (Bagian 8.4 aturan 4, asumsi A11).
-// daftarPenugasan: penugasan milik pesanan ini.
+// Status pesanan dihitung dari penugasannya (satu pesanan = satu penugasan), tidak disimpan.
 export function statusPesanan(pesanan, daftarPenugasan = []) {
-  const milikPesanan = daftarPenugasan.filter(
-    (penugasan) => penugasan.pesanan_id === undefined || penugasan.pesanan_id === pesanan.id
-  )
+  if (pesanan.tanggal_diterima) return 'Selesai'
   if (pesanan.tanggal_kirim) return 'Dikirim'
-  if (milikPesanan.length === 0) return 'Menunggu pembagian'
-  if (milikPesanan.every((penugasan) => penugasan.status === 'Lolos inspeksi')) return 'Siap dikirim'
+  const penugasan = daftarPenugasan.find((isi) => isi.pesanan_id === undefined || isi.pesanan_id === pesanan.id)
+  if (!penugasan) return 'Menunggu konfirmasi'
+  if (penugasan.status === 'Ditolak') return 'Ditolak perajin'
+  if (['Menunggu konfirmasi', 'Menunggu acc harga', 'Menunggu bahan', 'Dibatalkan'].includes(penugasan.status)) return penugasan.status
+  if (penugasan.status === 'Lolos inspeksi') return 'Kirim'
   return 'Dalam produksi'
 }
 
-// Pembagian pesanan ke bengkel (Bagian 8.5).
-// pesanan: { jumlah, status }, kandidat: [{ id, sisa_kapasitas }],
-// daftarJumlah: { [bengkelId]: jumlah }. Mengembalikan errors (kosong jika boleh disimpan).
-export function cekPembagian(pesanan, kandidat, daftarJumlah = {}) {
+// Eksportir boleh mengubah pesanan selama perajin belum menerimanya.
+export function bisaDiubahEksportir(pesanan, daftarPenugasan = []) {
+  return statusPesanan(pesanan, daftarPenugasan) === 'Menunggu konfirmasi'
+}
+
+// Aksi perajin pada satu pesanan masuk, dan status penugasan sesudahnya.
+export const AKSI_PERAJIN = {
+  // Pesanan custom (harga diisi perajin) lebih dulu ke Menunggu acc harga, lihat aksiPenugasan.
+  terima: { nama: 'Terima pesanan', dari: ['Menunggu konfirmasi'], ke: 'Dalam proses' },
+  minta_bahan: { nama: 'Minta bahan', dari: ['Menunggu konfirmasi', 'Dalam proses'], ke: 'Menunggu bahan' },
+  tolak: { nama: 'Tolak pesanan', dari: ['Menunggu konfirmasi'], ke: 'Ditolak' },
+  bahan_diterima: { nama: 'Bahan diterima', dari: ['Menunggu bahan'], ke: 'Dalam proses' },
+  selesai: { nama: 'Tandai selesai produksi', dari: ['Dalam proses', 'Perlu perbaikan'], ke: 'Selesai produksi' },
+  kirim: { nama: 'Tandai sudah dikirim', dari: ['Lolos inspeksi'], ke: 'Lolos inspeksi' }
+}
+
+// Panjang teks setelah dirapikan.
+function panjang(nilai) {
+  return String(rapikan(nilai) ?? '').length
+}
+
+// Daftar bahan yang diminta: 1–10 baris, tiap baris jenis, jumlah, satuan wajib, detail maksimal 300 karakter.
+// Error ditulis dengan kunci bahan_<urutan>_<kolom>, misalnya bahan_0_jumlah.
+export function cekDaftarBahan(daftar) {
   const errors = {}
-  if (pesanan.status !== 'Menunggu pembagian') {
-    errors.pesanan = 'Pesanan ini sudah dibagi'
-    return errors
-  }
-  const totalSisa = kandidat.reduce((jumlah, bengkel) => jumlah + Math.max(bengkel.sisa_kapasitas, 0), 0)
-  if (totalSisa < pesanan.jumlah) {
-    errors.kapasitas = 'Kapasitas bengkel tidak cukup untuk pesanan ini'
-  }
-  let total = 0
-  for (const bengkel of kandidat) {
-    const isian = daftarJumlah[bengkel.id] ?? 0
-    const sisa = Math.max(bengkel.sisa_kapasitas, 0)
-    if (!bilanganBulat(isian, 0, Number.MAX_SAFE_INTEGER)) {
-      errors[`bengkel_${bengkel.id}`] = 'Jumlah harus angka bulat 0 atau lebih'
-      continue
-    }
-    if (Number(isian) > sisa) {
-      errors[`bengkel_${bengkel.id}`] = `Melebihi sisa kapasitas bengkel (${sisa} unit)`
-    }
-    total += Number(isian)
-  }
-  const idKandidat = kandidat.map((bengkel) => String(bengkel.id))
-  const adaLuarKandidat = Object.keys(daftarJumlah).some(
-    (id) => !idKandidat.includes(String(id)) && Number(daftarJumlah[id]) > 0
-  )
-  if (adaLuarKandidat) errors.kapasitas = 'Bengkel tidak cocok dengan jenis produk pesanan'
-  if (total !== pesanan.jumlah) {
-    errors.total = `Total pembagian harus sama dengan jumlah pesanan (${pesanan.jumlah} unit)`
-  }
+  if (!Array.isArray(daftar) || daftar.length === 0) return { bahan: 'Isi minimal satu jenis bahan' }
+  if (daftar.length > 10) return { bahan: 'Maksimal 10 jenis bahan dalam satu permintaan' }
+  daftar.forEach((isi, urutan) => {
+    const awal = `bahan_${urutan}_`
+    if (!JENIS_BAHAN.includes(rapikan(isi?.jenis_bahan))) errors[`${awal}jenis_bahan`] = 'Pilih jenis bahan'
+    const jumlah = Number(rapikan(isi?.jumlah))
+    if (!rapikan(isi?.jumlah) || !Number.isFinite(jumlah) || jumlah <= 0 || jumlah > 10000) errors[`${awal}jumlah`] = 'Jumlah bahan harus lebih dari 0'
+    if (!SATUAN_VOLUME.includes(rapikan(isi?.satuan))) errors[`${awal}satuan`] = 'Pilih satuan'
+    if (panjang(isi?.detail) > 300) errors[`${awal}detail`] = 'Detail maksimal 300 karakter'
+  })
   return errors
 }
 
-// Perubahan status produksi oleh perajin (Bagian 8.7 aturan 6).
-// Mengembalikan null jika boleh, atau { kode, pesan } (kode 409 = data sudah berubah, 400 = isian salah).
-export function cekStatusProduksi(penugasan, statusBaru) {
-  if (penugasan.status === 'Lolos inspeksi') {
-    return { kode: 409, pesan: 'Penugasan sudah lolos inspeksi dan tidak bisa diubah' }
+// Memeriksa satu aksi perajin. info: { perluHarga, permintaanTerbuka (belum Diterima), sudahDikirim }.
+// Mengembalikan null jika boleh, atau { kode, pesan, errors } (409 = status sudah berubah, 400 = isian salah).
+export function cekAksi(penugasan, aksi, data = {}, info = {}) {
+  const aturan = AKSI_PERAJIN[aksi]
+  if (!aturan) return { kode: 400, pesan: 'Aksi tidak dikenal', errors: {} }
+  if (!aturan.dari.includes(penugasan.status)) {
+    return { kode: 409, pesan: `Aksi ${aturan.nama.toLowerCase()} tidak bisa dilakukan saat status ${penugasan.status}`, errors: {} }
   }
-  if (!STATUS_PRODUKSI.includes(statusBaru)) {
-    return { kode: 400, pesan: 'Pilih status produksi' }
+  const errors = {}
+  const butuhHarga = info.perluHarga && penugasan.status === 'Menunggu konfirmasi' && ['terima', 'minta_bahan'].includes(aksi)
+  if (butuhHarga && !bilanganBulat(data.harga_per_unit, 1000, 100000000)) {
+    errors.harga_per_unit = 'Isi harga per unit Rp1.000–Rp100.000.000'
   }
-  if (statusBaru === 'Selesai produksi' && !penugasan.batch_id) {
-    return { kode: 400, pesan: 'Pilih batch bahan sebelum menandai selesai produksi' }
+  if (aksi === 'tolak') {
+    if (panjang(data.alasan) < 5) errors.alasan = 'Tulis alasan penolakan minimal 5 karakter'
+    else if (panjang(data.alasan) > 300) errors.alasan = 'Alasan maksimal 300 karakter'
   }
+  if (aksi === 'minta_bahan') Object.assign(errors, cekDaftarBahan(data.bahan))
+  if (aksi === 'bahan_diterima') {
+    const terbuka = info.permintaanTerbuka || []
+    if (terbuka.length === 0 || terbuka.some((isi) => isi.status !== 'Diteruskan ke pemasok')) {
+      return { kode: 409, pesan: 'Admin belum meneruskan semua permintaan bahan ke pemasok', errors: {} }
+    }
+  }
+  if (aksi === 'selesai') {
+    if (!data.foto_hasil) errors.foto_hasil = 'Foto hasil wajib diunggah'
+    else if (!fotoValid(data.foto_hasil)) errors.foto_hasil = 'Foto terlalu besar atau tidak valid'
+    if (panjang(data.catatan) > 300) errors.catatan = 'Catatan maksimal 300 karakter'
+  }
+  if (aksi === 'kirim') {
+    if (info.sudahDikirim) return { kode: 409, pesan: 'Pesanan sudah ditandai dikirim', errors: {} }
+    if (panjang(data.keterangan_kirim) > 200) errors.keterangan_kirim = 'Keterangan maksimal 200 karakter'
+  }
+  if (Object.keys(errors).length > 0) return { kode: 400, pesan: Object.values(errors)[0], errors }
   return null
-}
-
-// Status awal batch: ada foto dokumen = Menunggu verifikasi (Bagian 8.8 aturan 3).
-export function statusAwalBatch(adaFoto) {
-  return adaFoto ? 'Menunggu verifikasi' : 'Dokumen dalam proses'
 }
 
 // Hasil inspeksi: Lolos jika kelima butir Sesuai (true), selain itu Tidak lolos (asumsi A12).
@@ -80,17 +100,30 @@ export function hasilChecklist(cek) {
 // Mengembalikan null jika boleh, atau { kode, pesan, errors }.
 export function cekInspeksi(penugasan, data) {
   if (penugasan.status !== 'Selesai produksi') {
-    return { kode: 409, pesan: 'Penugasan ini tidak sedang menunggu inspeksi', errors: {} }
+    return { kode: 409, pesan: 'Pesanan ini tidak sedang menunggu inspeksi', errors: {} }
   }
   const errors = validasiInspeksi(data)
   if (Object.keys(errors).length > 0) return { kode: 400, pesan: Object.values(errors)[0], errors }
   return null
 }
 
-// Catat pengiriman hanya jika pesanan Siap dikirim dan tanggalnya benar (Bagian 8.11).
-// Mengembalikan errors (kosong jika boleh disimpan).
-export function cekPengiriman(status, tanggalKirim, tanggalPesan, hariIni) {
-  if (status !== 'Siap dikirim') return { pesanan: 'Belum semua bengkel lolos inspeksi' }
-  const galatTanggal = errorTanggalKirim(tanggalKirim, tanggalPesan, hariIni)
-  return galatTanggal ? { tanggal_kirim: galatTanggal } : {}
+// Eksportir menyetujui atau menolak harga dari perajin: hanya saat penugasan Menunggu acc harga.
+export function cekPutusanHarga(penugasan) {
+  if (!penugasan || penugasan.status !== 'Menunggu acc harga') {
+    return { kode: 409, pesan: 'Pesanan ini tidak sedang menunggu persetujuan harga', errors: {} }
+  }
+  return null
+}
+
+// Status penugasan setelah eksportir menyetujui harga: Menunggu bahan jika masih ada permintaan bahan terbuka.
+export function statusSetelahAccHarga(permintaanTerbuka = []) {
+  return permintaanTerbuka.length > 0 ? 'Menunggu bahan' : 'Dalam proses'
+}
+
+// Eksportir menandai barang sudah diterima: hanya untuk pesanan berstatus Dikirim.
+export function cekBarangDiterima(pesanan, daftarPenugasan = []) {
+  if (statusPesanan(pesanan, daftarPenugasan) !== 'Dikirim') {
+    return { kode: 409, pesan: 'Barang hanya bisa ditandai diterima setelah pesanan dikirim', errors: {} }
+  }
+  return null
 }
