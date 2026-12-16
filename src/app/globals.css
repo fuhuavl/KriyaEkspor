@@ -197,3 +197,7 @@ td input { width: 100px; min-height: 44px; padding: 8px; font-size: 16px; border
 .simulasi-aktif { background: #fdf1c7; color: #7a5a00; border-color: #7a5a00; }
 .tautan-draf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: #ffffff; font-weight: bold; }
 .pesan-offline { color: #5b645d; font-weight: bold; margin: 0 0 12px; }
+
+/* ---------- Dashboard MOV (Tahap 6) ---------- */
+
+.kartu-indikator .angka-besar { margin: 4px 0 12px; }

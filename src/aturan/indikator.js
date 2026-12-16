@@ -1,5 +1,5 @@
-// Rumus indikator (Bagian 8.6, 8.12, 8.13). Fungsi murni tanpa Prisma, dipakai browser dan server.
-// hitungIndikatorMov ditambahkan di Tahap 6.
+// Rumus indikator (Bagian 8.6, 8.12, 8.13, 8.15). Fungsi murni tanpa Prisma, dipakai browser dan server.
+import { selisihHari } from '../lib/tanggal.js'
 
 // Dibulatkan satu angka desimal.
 function satuDesimal(angka) {
@@ -74,4 +74,43 @@ export function ringkasanMargin(daftarPenugasan, daftarPesanan) {
     ? null
     : satuDesimal(nilaiMentah.reduce((jumlah, nilai) => jumlah + nilai, 0) / nilaiMentah.length)
   return { baris, rataRata }
+}
+
+// Baseline dan target MOV (Bagian 8.15). arah 'naik': tercapai jika nilai >= target;
+// arah 'turun': tercapai jika nilai <= target.
+export const INDIKATOR_MOV = [
+  { kode: 'lolos_inspeksi_pertama', nama: 'Lolos inspeksi pertama', satuan: '%', baseline: 68, target: 85, arah: 'naik' },
+  { kode: 'waktu_pemenuhan', nama: 'Waktu pemenuhan', satuan: 'hari', baseline: 45, target: 35, arah: 'turun' },
+  { kode: 'pembeli_baru', nama: 'Perajin mendapat pembeli baru', satuan: '%', baseline: 15, target: 30, arah: 'naik' },
+  { kode: 'bukti_asal_valid', nama: 'Batch dengan bukti asal valid', satuan: '%', baseline: 65, target: 90, arah: 'naik' },
+  { kode: 'perajin_aktif', nama: 'Perajin aktif', satuan: '%', baseline: 30, target: 60, arah: 'naik' },
+  { kode: 'margin', nama: 'Margin bersih perajin', satuan: '%', baseline: 12, target: 15, arah: 'naik' }
+]
+
+// Enam indikator MOV dari data aplikasi (Bagian 8.15). data berisi larik bengkel, pesanan,
+// penugasan, batch dan inspeksi. Nilai null berarti pembagi 0 ("Belum ada data").
+export function hitungIndikatorMov(data, hariIni) {
+  const inspeksiPertama = data.inspeksi.filter((inspeksi) => inspeksi.inspeksi_ke === 1)
+  const lolosPertama = inspeksiPertama.filter((inspeksi) => inspeksi.hasil === 'Lolos').length
+  const dikirim = data.pesanan.filter((pesanan) => pesanan.tanggal_kirim)
+  const totalHari = dikirim.reduce((jumlah, pesanan) => jumlah + selisihHari(pesanan.tanggal_pesan, pesanan.tanggal_kirim), 0)
+  const bengkelBerpenugasan = data.bengkel.filter((bengkel) =>
+    data.penugasan.some((penugasan) => penugasan.bengkel_id === bengkel.id)
+  ).length
+  const batchValid = data.batch.filter((batch) => batch.status === 'Valid').length
+  const bengkelAktif = data.bengkel.filter((bengkel) => selisihHari(bengkel.terakhir_aktif, hariIni) <= 90).length
+
+  const nilai = {
+    lolos_inspeksi_pertama: persen(lolosPertama, inspeksiPertama.length),
+    waktu_pemenuhan: dikirim.length === 0 ? null : satuDesimal(totalHari / dikirim.length),
+    pembeli_baru: persen(bengkelBerpenugasan, data.bengkel.length),
+    bukti_asal_valid: persen(batchValid, data.batch.length),
+    perajin_aktif: persen(bengkelAktif, data.bengkel.length),
+    margin: ringkasanMargin(data.penugasan, data.pesanan).rataRata
+  }
+  return INDIKATOR_MOV.map((indikator) => {
+    const angka = nilai[indikator.kode]
+    const tercapai = angka !== null && (indikator.arah === 'naik' ? angka >= indikator.target : angka <= indikator.target)
+    return { ...indikator, nilai: angka, tercapai }
+  })
 }

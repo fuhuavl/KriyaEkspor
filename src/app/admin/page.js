@@ -1,11 +1,78 @@
 'use client'
-// H-03 Dashboard MOV. Kartu indikator dan Unduh Data JSON dikerjakan di Tahap 6.
+// H-03 Dashboard MOV: enam kartu indikator dan tombol Unduh Data JSON (FR-30, FR-31).
+import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
+import Pesan from '@/komponen/Pesan.js'
+import KartuIndikator from '@/komponen/KartuIndikator.js'
+import { useApp } from '@/konteks/AppContext.js'
+import { panggilApi } from '@/lib/api.js'
+import { hariIni } from '@/lib/tanggal.js'
+
+function IsiDashboard() {
+  const { offline } = useApp()
+  const [daftar, setDaftar] = useState(null)
+  const [pesan, setPesan] = useState({ jenis: '', teks: '' })
+  const [sedangUnduh, setSedangUnduh] = useState(false)
+
+  useEffect(() => {
+    panggilApi('/api/dashboard').then((hasil) => {
+      if (hasil.ok) setDaftar(hasil.data)
+      else setPesan({ jenis: 'error', teks: hasil.pesan })
+    })
+  }, [])
+
+  // Mengunduh berkas JSON dari /api/unduh tanpa meninggalkan halaman (Bagian 8.16).
+  async function tekanUnduh() {
+    setSedangUnduh(true)
+    try {
+      const respon = await fetch('/api/unduh', { credentials: 'same-origin', cache: 'no-store' })
+      if (!respon.ok) {
+        const isi = await respon.json().catch(() => ({}))
+        setPesan({ jenis: 'error', teks: isi.pesan || 'Terjadi kesalahan di server. Coba lagi.' })
+      } else {
+        const alamat = URL.createObjectURL(await respon.blob())
+        const tautan = document.createElement('a')
+        tautan.href = alamat
+        tautan.download = `kriyaekspor-data-${hariIni()}.json`
+        document.body.appendChild(tautan)
+        tautan.click()
+        tautan.remove()
+        URL.revokeObjectURL(alamat)
+        setPesan({ jenis: 'sukses', teks: 'Data berhasil diunduh' })
+      }
+    } catch {
+      setPesan({ jenis: 'error', teks: 'Tidak bisa terhubung ke server' })
+    }
+    setSedangUnduh(false)
+  }
+
+  return (
+    <>
+      <div className="baris-atas">
+        <h1>Dashboard MOV</h1>
+        <button type="button" className="tombol tombol-utama" onClick={tekanUnduh} disabled={offline || sedangUnduh}>
+          Unduh Data JSON
+        </button>
+      </div>
+      {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+      <Pesan jenis={pesan.jenis} teks={pesan.teks} />
+      {!daftar && pesan.jenis !== 'error' && <p>Memuat...</p>}
+      {daftar && (
+        <div className="daftar-kartu">
+          {daftar.map((indikator) => (
+            <KartuIndikator key={indikator.kode} indikator={indikator} />
+          ))}
+        </div>
+      )}
+      <p className="catatan">Angka dihitung dari data prototipe; pengukuran MOV resmi dilakukan enam bulan setelah implementasi.</p>
+    </>
+  )
+}
 
 export default function HalamanDashboard() {
   return (
     <HalamanTerlindungi role="admin">
-      <h1>Dashboard MOV</h1>
+      <IsiDashboard />
     </HalamanTerlindungi>
   )
 }
