@@ -1,4 +1,4 @@
-// Fungsi bantu format angka untuk tampilan (Bagian 10.6).
+// Fungsi bantu format untuk tampilan (Bagian 10.6 dan 11.3).
 
 // 1250000 menjadi "Rp1.250.000".
 export function formatRupiah(angka) {
@@ -12,4 +12,10 @@ export function formatRupiah(angka) {
 export function formatPersen(angka) {
   if (angka === null || angka === undefined || Number.isNaN(Number(angka))) return 'Belum ada data'
   return `${Number(angka).toFixed(1).replace('.', ',')}%`
+}
+
+// Id angka di database menjadi kode tampilan, misalnya kodeTampil('PSN', 3) = "PSN-003".
+export function kodeTampil(awalan, id) {
+  if (id === null || id === undefined) return '-'
+  return `${awalan}-${String(id).padStart(3, '0')}`
 }

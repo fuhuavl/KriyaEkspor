@@ -1,0 +1,22 @@
+'use client'
+// Alamat "/": arahkan ke beranda role jika sudah masuk, selain itu ke /login.
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { panggilApi } from '@/lib/api.js'
+import { berandaRole } from '@/aturan/nilai.js'
+
+export default function HalamanAwal() {
+  const router = useRouter()
+
+  useEffect(() => {
+    panggilApi('/api/auth/saya').then((hasil) => {
+      router.replace(hasil.ok ? berandaRole(hasil.data.role) : '/login')
+    })
+  }, [router])
+
+  return (
+    <main className="isi-halaman">
+      <p>Memuat...</p>
+    </main>
+  )
+}

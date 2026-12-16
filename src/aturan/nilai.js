@@ -1,0 +1,41 @@
+// Daftar nilai pilihan tetap (Bagian 8.1). Ditulis persis seperti di dokumen.
+// Dipakai di browser dan server.
+
+export const ROLE = ['admin', 'perajin', 'eksportir']
+
+export const LOKASI_BENGKEL = ['Jepara', 'Yogyakarta', 'Bali']
+
+export const JENIS_PRODUK = ['Furnitur kayu', 'Kerajinan kayu', 'Rotan']
+
+export const JENIS_BAHAN = ['Jati', 'Mahoni', 'Mindi', 'Sonokeling', 'Rotan', 'Lainnya']
+
+export const SATUAN_VOLUME = ['m³', 'kg']
+
+export const STATUS_DOKUMEN_PEMASOK = ['Lengkap', 'Dalam proses']
+
+export const STATUS_PENUGASAN = [
+  'Belum mulai',
+  'Potong',
+  'Rakit',
+  'Amplas',
+  'Finishing',
+  'Selesai produksi',
+  'Perlu perbaikan',
+  'Lolos inspeksi'
+]
+
+export const STATUS_BATCH = ['Dokumen dalam proses', 'Menunggu verifikasi', 'Valid', 'Tidak valid']
+
+export const HASIL_INSPEKSI = ['Lolos', 'Tidak lolos']
+
+export const STATUS_PESANAN = ['Menunggu pembagian', 'Dalam produksi', 'Siap dikirim', 'Dikirim']
+
+// Beranda setiap role (Bagian 8.2 langkah 3).
+export const BERANDA_ROLE = { admin: '/admin', perajin: '/perajin', eksportir: '/eksportir' }
+
+// Nama role untuk tampilan.
+export const NAMA_ROLE = { admin: 'Admin Konsorsium', perajin: 'Perajin', eksportir: 'Eksportir' }
+
+export function berandaRole(role) {
+  return BERANDA_ROLE[role] || '/login'
+}

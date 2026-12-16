@@ -1,0 +1,63 @@
+'use client'
+// Memeriksa sesi dan role lewat /api/auth/saya sebelum menampilkan halaman (FR-03, Bagian 14.4).
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useApp } from '@/konteks/AppContext.js'
+import { panggilApi } from '@/lib/api.js'
+import { berandaRole } from '@/aturan/nilai.js'
+import Layout from './Layout.js'
+import Pesan from './Pesan.js'
+
+// role: satu role (teks) atau beberapa role (larik) yang boleh membuka halaman.
+export default function HalamanTerlindungi({ role, children }) {
+  const { pengguna, setPengguna } = useApp()
+  const router = useRouter()
+  const [boleh, setBoleh] = useState(false)
+  const [pesanError, setPesanError] = useState('')
+  const roleDiizinkan = Array.isArray(role) ? role.join(',') : role
+
+  useEffect(() => {
+    let masihTerpasang = true
+    async function periksaSesi() {
+      const hasil = await panggilApi('/api/auth/saya')
+      if (!masihTerpasang) return
+      if (hasil.status === 401) {
+        setPengguna(null)
+        router.replace('/login')
+        return
+      }
+      if (!hasil.ok) {
+        setPesanError(hasil.pesan)
+        return
+      }
+      setPengguna(hasil.data)
+      if (!roleDiizinkan.split(',').includes(hasil.data.role)) {
+        router.replace(berandaRole(hasil.data.role))
+        return
+      }
+      setBoleh(true)
+    }
+    periksaSesi()
+    return () => {
+      masihTerpasang = false
+    }
+  }, [roleDiizinkan, router, setPengguna])
+
+  if (pesanError) {
+    return (
+      <main className="isi-halaman">
+        <Pesan jenis="error" teks={pesanError} />
+      </main>
+    )
+  }
+  // Layout hanya ditampilkan jika sesi sudah diperiksa dan data pengguna ada
+  // (misalnya sesaat setelah Keluar, pengguna sudah kosong sebelum pindah ke Login).
+  if (!boleh || !pengguna) {
+    return (
+      <main className="isi-halaman">
+        <p>Memuat...</p>
+      </main>
+    )
+  }
+  return <Layout>{children}</Layout>
+}

@@ -1,4 +1,4 @@
-// Fungsi bantu tanggal. Tanggal selalu berupa teks "YYYY-MM-DD" (Bagian 11.3).
+// Fungsi bantu tanggal. Tanggal selalu berupa teks "YYYY-MM-DD" (asumsi A21).
 
 const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 

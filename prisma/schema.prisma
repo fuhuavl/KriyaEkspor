@@ -1,0 +1,129 @@
+// Skema database KriyaEkspor (Bagian 11.4). Delapan model, SQLite satu berkas.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Pengguna {
+  id            Int        @id @default(autoincrement())
+  username      String     @unique
+  password_hash String
+  nama          String
+  role          String
+  bengkel_id    Int?       @unique
+  token_sesi    String?    @unique
+  bengkel       Bengkel?   @relation(fields: [bengkel_id], references: [id])
+  pesanan       Pesanan[]
+  inspeksi      Inspeksi[]
+}
+
+model Bengkel {
+  id                  Int         @id @default(autoincrement())
+  nama                String
+  pemilik             String
+  lokasi              String
+  jenis_produk        String
+  no_hp               String
+  deskripsi           String      @default("")
+  kapasitas_per_bulan Int
+  jumlah_pekerja      Int
+  terakhir_aktif      String
+  pengguna            Pengguna?
+  desain              Desain[]
+  batch               Batch[]
+  penugasan           Penugasan[]
+}
+
+model Pemasok {
+  id             Int     @id @default(autoincrement())
+  nama           String
+  lokasi         String
+  status_dokumen String
+  batch          Batch[]
+}
+
+model Desain {
+  id           Int       @id @default(autoincrement())
+  bengkel_id   Int
+  nama         String
+  jenis_produk String
+  deskripsi    String
+  foto         String
+  dibuat       String
+  bengkel      Bengkel   @relation(fields: [bengkel_id], references: [id])
+  pesanan      Pesanan[]
+}
+
+model Pesanan {
+  id               Int         @id @default(autoincrement())
+  eksportir_id     Int
+  desain_id        Int?
+  nama_produk      String
+  jenis_produk     String
+  spesifikasi      String
+  jumlah           Int
+  harga_per_unit   Int
+  tenggat          String
+  tanggal_pesan    String
+  tanggal_kirim    String?
+  keterangan_kirim String      @default("")
+  eksportir        Pengguna    @relation(fields: [eksportir_id], references: [id])
+  desain           Desain?     @relation(fields: [desain_id], references: [id])
+  penugasan        Penugasan[]
+}
+
+model Penugasan {
+  id                   Int        @id @default(autoincrement())
+  pesanan_id           Int
+  bengkel_id           Int
+  jumlah               Int
+  status               String
+  catatan              String     @default("")
+  batch_id             Int?
+  harga_pokok_per_unit Int?
+  diperbarui           DateTime   @updatedAt
+  pesanan              Pesanan    @relation(fields: [pesanan_id], references: [id])
+  bengkel              Bengkel    @relation(fields: [bengkel_id], references: [id])
+  batch                Batch?     @relation(fields: [batch_id], references: [id])
+  inspeksi             Inspeksi[]
+}
+
+model Batch {
+  id                 Int         @id @default(autoincrement())
+  bengkel_id         Int
+  pemasok_id         Int
+  jenis_bahan        String
+  volume             Float
+  satuan             String
+  tanggal_terima     String
+  no_dokumen         String      @default("")
+  foto_dokumen       String?
+  status             String
+  catatan_verifikasi String      @default("")
+  bengkel            Bengkel     @relation(fields: [bengkel_id], references: [id])
+  pemasok            Pemasok     @relation(fields: [pemasok_id], references: [id])
+  penugasan          Penugasan[]
+}
+
+model Inspeksi {
+  id             Int       @id @default(autoincrement())
+  penugasan_id   Int
+  inspeksi_ke    Int
+  cek_ukuran     Boolean
+  cek_kadar_air  Boolean
+  cek_konstruksi Boolean
+  cek_finishing  Boolean
+  cek_permukaan  Boolean
+  hasil          String
+  catatan        String    @default("")
+  foto           String?
+  tanggal        String
+  petugas_id     Int
+  penugasan      Penugasan @relation(fields: [penugasan_id], references: [id])
+  petugas        Pengguna  @relation(fields: [petugas_id], references: [id])
+}

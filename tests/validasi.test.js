@@ -1,7 +1,7 @@
 // Uji fungsi validasi (Bagian 16.1). Tahap 1: validasi login.
-// Kasus wajib untuk form lain ditambahkan di Tahap 2.
+// Kasus wajib untuk form lain ditambahkan di tahap berikutnya.
 import { describe, it, expect } from 'vitest'
-import { validasiLogin } from '../src/logika/validasi.js'
+import { validasiLogin } from '@/aturan/validasi.js'
 
 describe('validasiLogin', () => {
   it('username kosong ditolak', () => {
