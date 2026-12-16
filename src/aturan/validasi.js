@@ -1,7 +1,8 @@
 // Fungsi validasi per form (Bagian 14). Setiap fungsi mengembalikan objek errors,
 // kosong jika semua isian valid. Dipakai di browser dan di server (API).
-// Tahap 2: login, profil, kapasitas, pesanan. Fungsi form lain ditambahkan di tahap berikutnya.
-import { JENIS_PRODUK, LOKASI_BENGKEL } from './nilai.js'
+// Tahap 3: login, profil, kapasitas, pesanan, batch, verifikasi, harga pokok, pemasok.
+// validasiInspeksi, validasiDesain dan validasiPengiriman ditambahkan di Tahap 4.
+import { JENIS_BAHAN, JENIS_PRODUK, LOKASI_BENGKEL, SATUAN_VOLUME, STATUS_DOKUMEN_PEMASOK } from './nilai.js'
 import { tambahHari } from '../lib/tanggal.js'
 
 // Membuang spasi di awal dan akhir teks (Bagian 14.1 aturan 1).
@@ -85,5 +86,81 @@ export function validasiPesanan(data, hariIni) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tenggat) || tenggat < tambahHari(hariIni, 1)) {
     errors.tenggat = 'Tenggat paling cepat besok'
   }
+  return errors
+}
+
+// Foto yang dikirim ke server: data URL gambar maksimal 500 KB (Bagian 14.3).
+export function fotoValid(foto) {
+  return typeof foto === 'string' && foto.startsWith('data:image/') && foto.length <= 500 * 1024
+}
+
+// Form Catat Batch Bahan (FR-15). Foto dokumen opsional.
+export function validasiBatch(data, hariIni) {
+  const errors = {}
+  if (!JENIS_BAHAN.includes(rapikan(data.jenis_bahan))) errors.jenis_bahan = 'Pilih jenis bahan'
+  const volume = rapikan(data.volume)
+  const angkaVolume = Number(volume)
+  if (volume === '' || volume === null || volume === undefined || !Number.isFinite(angkaVolume) || angkaVolume <= 0) {
+    errors.volume = 'Volume harus lebih dari 0'
+  } else if (angkaVolume > 10000) {
+    errors.volume = 'Volume maksimal 10.000'
+  }
+  if (!SATUAN_VOLUME.includes(rapikan(data.satuan))) errors.satuan = 'Pilih satuan'
+  if (!bilanganBulat(data.pemasok_id, 1, Number.MAX_SAFE_INTEGER)) errors.pemasok_id = 'Pilih pemasok'
+  const tanggal = String(rapikan(data.tanggal_terima) ?? '')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) errors.tanggal_terima = 'Isi tanggal terima'
+  else if (tanggal > hariIni) errors.tanggal_terima = 'Tanggal terima tidak boleh setelah hari ini'
+  if (panjang(data.no_dokumen) > 50) errors.no_dokumen = 'Nomor dokumen maksimal 50 karakter'
+  if (data.foto_dokumen && !fotoValid(data.foto_dokumen)) errors.foto_dokumen = 'Foto terlalu besar atau tidak valid'
+  return errors
+}
+
+// Form Lengkapi Dokumen (FR-16): foto wajib, nomor dokumen opsional.
+export function validasiDokumen(data) {
+  const errors = {}
+  if (panjang(data.no_dokumen) > 50) errors.no_dokumen = 'Nomor dokumen maksimal 50 karakter'
+  if (!data.foto_dokumen) errors.foto_dokumen = 'Foto dokumen wajib diunggah'
+  else if (!fotoValid(data.foto_dokumen)) errors.foto_dokumen = 'Foto terlalu besar atau tidak valid'
+  return errors
+}
+
+// Form Verifikasi Batch (FR-26): catatan wajib jika Tidak valid.
+export function validasiVerifikasi(data) {
+  const errors = {}
+  const keputusan = rapikan(data.keputusan)
+  if (!['Valid', 'Tidak valid'].includes(keputusan)) errors.keputusan = 'Pilih keputusan verifikasi'
+  if (panjang(data.catatan) > 300) errors.catatan = 'Catatan maksimal 300 karakter'
+  else if (keputusan === 'Tidak valid' && panjang(data.catatan) === 0) errors.catatan = 'Tulis alasan batch tidak valid'
+  return errors
+}
+
+// Kotak Harga Pokok (FR-14).
+export function validasiHargaPokok(data) {
+  const errors = {}
+  if (!bilanganBulat(data.harga_pokok_per_unit, 1, 100000000)) {
+    errors.harga_pokok_per_unit = 'Harga pokok harus angka lebih dari 0'
+  }
+  return errors
+}
+
+// Catatan pada Update Status Produksi (FR-13). Aturan status ada di cekStatusProduksi.
+export function validasiStatusProduksi(data) {
+  const errors = {}
+  if (panjang(data.catatan) > 300) errors.catatan = 'Catatan maksimal 300 karakter'
+  return errors
+}
+
+// Form Tambah Pemasok (FR-29). daftarNamaLain: nama pemasok yang sudah ada.
+export function validasiPemasok(data, daftarNamaLain = []) {
+  const errors = {}
+  const nama = String(rapikan(data.nama) ?? '')
+  if (nama.length < 3) errors.nama = 'Nama pemasok minimal 3 karakter'
+  else if (nama.length > 100) errors.nama = 'Nama pemasok maksimal 100 karakter'
+  else if (daftarNamaLain.some((lain) => lain.trim().toLowerCase() === nama.toLowerCase())) {
+    errors.nama = 'Nama pemasok sudah terdaftar'
+  }
+  if (panjang(data.lokasi) < 3) errors.lokasi = 'Lokasi minimal 3 karakter'
+  else if (panjang(data.lokasi) > 100) errors.lokasi = 'Lokasi maksimal 100 karakter'
+  if (!STATUS_DOKUMEN_PEMASOK.includes(rapikan(data.status_dokumen))) errors.status_dokumen = 'Pilih status dokumen'
   return errors
 }

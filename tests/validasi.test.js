@@ -1,7 +1,17 @@
-// Uji fungsi validasi (Bagian 16.1). Tahap 2: login, profil, kapasitas, pesanan.
-// Kasus wajib untuk form lain ditambahkan di tahap berikutnya.
+// Uji fungsi validasi (Bagian 16.1). Tahap 3: login, profil, kapasitas, pesanan, batch,
+// verifikasi, harga pokok, pemasok. Kasus inspeksi ditambahkan di Tahap 4.
 import { describe, it, expect } from 'vitest'
-import { validasiKapasitas, validasiLogin, validasiPesanan, validasiProfil } from '@/aturan/validasi.js'
+import {
+  validasiBatch,
+  validasiDokumen,
+  validasiHargaPokok,
+  validasiKapasitas,
+  validasiLogin,
+  validasiPemasok,
+  validasiPesanan,
+  validasiProfil,
+  validasiVerifikasi
+} from '@/aturan/validasi.js'
 
 const HARI_INI = '2026-12-16'
 
@@ -100,5 +110,83 @@ describe('validasiPesanan', () => {
 
   it('data valid menghasilkan errors kosong', () => {
     expect(validasiPesanan(PESANAN_VALID, HARI_INI)).toEqual({})
+  })
+})
+
+const BATCH_VALID = {
+  jenis_bahan: 'Jati',
+  volume: '2.5',
+  satuan: 'm³',
+  pemasok_id: '1',
+  tanggal_terima: HARI_INI,
+  no_dokumen: '',
+  foto_dokumen: null
+}
+
+describe('validasiBatch', () => {
+  it('volume 0 ditolak', () => {
+    expect(validasiBatch({ ...BATCH_VALID, volume: '0' }, HARI_INI).volume).toBe('Volume harus lebih dari 0')
+  })
+
+  it('tanggal terima besok ditolak', () => {
+    const errors = validasiBatch({ ...BATCH_VALID, tanggal_terima: '2026-12-17' }, HARI_INI)
+    expect(errors.tanggal_terima).toBe('Tanggal terima tidak boleh setelah hari ini')
+  })
+
+  it('isian pilihan kosong ditolak', () => {
+    const errors = validasiBatch({ ...BATCH_VALID, jenis_bahan: '', satuan: '', pemasok_id: '' }, HARI_INI)
+    expect(errors).toMatchObject({ jenis_bahan: 'Pilih jenis bahan', satuan: 'Pilih satuan', pemasok_id: 'Pilih pemasok' })
+  })
+
+  it('foto bukan data URL gambar ditolak', () => {
+    const errors = validasiBatch({ ...BATCH_VALID, foto_dokumen: 'data:application/pdf;base64,AAA' }, HARI_INI)
+    expect(errors.foto_dokumen).toBe('Foto terlalu besar atau tidak valid')
+  })
+
+  it('data valid dengan volume desimal menghasilkan errors kosong', () => {
+    expect(validasiBatch(BATCH_VALID, HARI_INI)).toEqual({})
+  })
+})
+
+describe('validasiDokumen', () => {
+  it('tanpa foto ditolak', () => {
+    expect(validasiDokumen({ no_dokumen: 'SKSHH-1', foto_dokumen: null }).foto_dokumen).toBe('Foto dokumen wajib diunggah')
+  })
+
+  it('data valid menghasilkan errors kosong', () => {
+    expect(validasiDokumen({ no_dokumen: '', foto_dokumen: 'data:image/jpeg;base64,AAA' })).toEqual({})
+  })
+})
+
+describe('validasiVerifikasi', () => {
+  it('Tidak valid tanpa catatan ditolak', () => {
+    expect(validasiVerifikasi({ keputusan: 'Tidak valid', catatan: '  ' }).catatan).toBe('Tulis alasan batch tidak valid')
+  })
+
+  it('keputusan kosong ditolak', () => {
+    expect(validasiVerifikasi({ keputusan: '', catatan: '' }).keputusan).toBe('Pilih keputusan verifikasi')
+  })
+
+  it('Valid tanpa catatan menghasilkan errors kosong', () => {
+    expect(validasiVerifikasi({ keputusan: 'Valid', catatan: '' })).toEqual({})
+  })
+})
+
+describe('validasiHargaPokok dan validasiPemasok', () => {
+  it('harga pokok 0 ditolak', () => {
+    expect(validasiHargaPokok({ harga_pokok_per_unit: '0' }).harga_pokok_per_unit).toBe('Harga pokok harus angka lebih dari 0')
+  })
+
+  it('nama pemasok ganda tanpa membedakan huruf besar kecil ditolak', () => {
+    const errors = validasiPemasok(
+      { nama: ' pak darmo (pemasok kecil) ', lokasi: 'Jepara', status_dokumen: 'Dalam proses' },
+      ['Pak Darmo (pemasok kecil)']
+    )
+    expect(errors.nama).toBe('Nama pemasok sudah terdaftar')
+  })
+
+  it('data valid menghasilkan errors kosong', () => {
+    expect(validasiHargaPokok({ harga_pokok_per_unit: '3800000' })).toEqual({})
+    expect(validasiPemasok({ nama: 'CV Mitra Kayu', lokasi: 'Jepara', status_dokumen: 'Lengkap' }, ['Pak Darmo'])).toEqual({})
   })
 })

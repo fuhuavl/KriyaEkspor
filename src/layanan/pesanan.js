@@ -1,9 +1,10 @@
-// Layanan pesanan: daftar, detail dengan progres, buat dan ubah (FR-19, FR-20, FR-21, FR-24).
-// Hanya di server. Harga pokok tidak pernah ikut dikirim (Bagian 8.4 aturan 5).
+// Layanan pesanan: daftar, detail dengan progres, buat, ubah (FR-19, FR-20, FR-21, FR-24)
+// dan pembagian ke bengkel (FR-25). Hanya di server. Harga pokok tidak pernah ikut dikirim.
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { rapikan, validasiPesanan } from '@/aturan/validasi.js'
-import { statusPesanan } from '@/aturan/status.js'
+import { cekPembagian, statusPesanan } from '@/aturan/status.js'
+import { hitungSisaKapasitas, penugasanAktif } from '@/aturan/indikator.js'
 import { STATUS_PESANAN } from '@/aturan/nilai.js'
 
 const TIDAK_DITEMUKAN = { ok: false, status: 404, pesan: 'Data tidak ditemukan', errors: {} }
@@ -134,4 +135,50 @@ export async function ubahPesanan(pengguna, id, data) {
   }
   await prisma.pesanan.update({ where: { id }, data: keData(isian) })
   return { ok: true, data: { id } }
+}
+
+// Bengkel yang cocok untuk dibagi: jenis produk sama dengan pesanan (Bagian 8.5 aturan 2).
+async function kandidatPembagian(db, jenisProduk) {
+  const [semuaBengkel, penugasan] = await Promise.all([
+    db.bengkel.findMany({ where: { jenis_produk: jenisProduk }, orderBy: { id: 'asc' } }),
+    db.penugasan.findMany({ select: { bengkel_id: true, jumlah: true, status: true } })
+  ])
+  return semuaBengkel.map((bengkel) => ({
+    id: bengkel.id,
+    nama: bengkel.nama,
+    lokasi: bengkel.lokasi,
+    sisa_kapasitas: Math.max(hitungSisaKapasitas(bengkel, penugasan), 0),
+    penugasan_aktif: penugasan.filter((isi) => isi.bengkel_id === bengkel.id && penugasanAktif(isi)).length
+  }))
+}
+
+export async function dataPembagian(pengguna, id) {
+  const pesanan = await ambilPesanan(pengguna, id)
+  if (!pesanan) return TIDAK_DITEMUKAN
+  const data = ringkasan(pesanan)
+  return { ok: true, data: { pesanan: data, kandidat: await kandidatPembagian(prisma, pesanan.jenis_produk) } }
+}
+
+// Simpan pembagian: satu penugasan Belum mulai per bengkel dengan isian > 0, dalam satu transaksi.
+export async function simpanPembagian(pengguna, id, data) {
+  if (!Number.isInteger(id) || id < 1) return TIDAK_DITEMUKAN
+  const daftarJumlah = data?.jumlah && typeof data.jumlah === 'object' ? data.jumlah : {}
+  return prisma.$transaction(async (tx) => {
+    const pesanan = await tx.pesanan.findUnique({ where: { id }, include: { penugasan: true } })
+    if (!pesanan) return TIDAK_DITEMUKAN
+    const status = statusPesanan(pesanan, pesanan.penugasan)
+    if (status !== 'Menunggu pembagian') {
+      return { ok: false, status: 409, pesan: 'Pesanan ini sudah dibagi', errors: {} }
+    }
+    const kandidat = await kandidatPembagian(tx, pesanan.jenis_produk)
+    const errors = cekPembagian({ jumlah: pesanan.jumlah, status }, kandidat, daftarJumlah)
+    if (Object.keys(errors).length > 0) {
+      return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
+    }
+    const baris = kandidat
+      .filter((bengkel) => Number(daftarJumlah[bengkel.id] ?? 0) > 0)
+      .map((bengkel) => ({ pesanan_id: id, bengkel_id: bengkel.id, jumlah: Number(daftarJumlah[bengkel.id]), status: 'Belum mulai' }))
+    for (const isi of baris) await tx.penugasan.create({ data: isi })
+    return { ok: true, data: { id } }
+  })
 }

@@ -39,3 +39,8 @@ export const NAMA_ROLE = { admin: 'Admin Konsorsium', perajin: 'Perajin', ekspor
 export function berandaRole(role) {
   return BERANDA_ROLE[role] || '/login'
 }
+
+// Status yang boleh dipilih perajin (Bagian 8.7 aturan 5). Perlu perbaikan dan
+// Lolos inspeksi hanya diberikan oleh hasil inspeksi.
+export const STATUS_PRODUKSI = STATUS_PENUGASAN.slice(0, 6)
+

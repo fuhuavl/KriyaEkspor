@@ -1,6 +1,6 @@
 'use client'
-// H-05 Detail Pesanan admin: data pesanan dan tabel progres per bengkel (FR-21, FR-24).
-// Tombol Bagi ke Bengkel ditambahkan bersama halaman Pembagian di Tahap 3.
+// H-05 Detail Pesanan admin: data pesanan, tabel progres per bengkel, tombol Bagi ke Bengkel
+// jika Menunggu pembagian (FR-21, FR-24, FR-25).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
@@ -65,6 +65,13 @@ function IsiDetail({ id }) {
           {pesanan.keterangan_kirim && <dt>Keterangan kirim</dt>}
           {pesanan.keterangan_kirim && <dd>{pesanan.keterangan_kirim}</dd>}
         </dl>
+        {pesanan.status === 'Menunggu pembagian' && (
+          <div className="baris-tombol">
+            <Link href={`/admin/pesanan/${pesanan.id}/bagi`} className="tombol tombol-utama">
+              Bagi ke Bengkel
+            </Link>
+          </div>
+        )}
       </section>
       <section className="kotak">
         <h2>Progres per bengkel</h2>
