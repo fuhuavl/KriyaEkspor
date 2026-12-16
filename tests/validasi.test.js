@@ -1,17 +1,17 @@
-// Uji fungsi validasi (Bagian 16.1). Tahap 1: validasi login.
+// Uji fungsi validasi (Bagian 16.1). Tahap 2: login, profil, kapasitas, pesanan.
 // Kasus wajib untuk form lain ditambahkan di tahap berikutnya.
 import { describe, it, expect } from 'vitest'
-import { validasiLogin } from '@/aturan/validasi.js'
+import { validasiKapasitas, validasiLogin, validasiPesanan, validasiProfil } from '@/aturan/validasi.js'
+
+const HARI_INI = '2026-12-16'
 
 describe('validasiLogin', () => {
   it('username kosong ditolak', () => {
-    const errors = validasiLogin({ username: '', password: 'demo123' })
-    expect(errors.username).toBe('Username wajib diisi')
+    expect(validasiLogin({ username: '', password: 'demo123' }).username).toBe('Username wajib diisi')
   })
 
   it('password kosong ditolak', () => {
-    const errors = validasiLogin({ username: 'admin', password: '' })
-    expect(errors.password).toBe('Password wajib diisi')
+    expect(validasiLogin({ username: 'admin', password: '' }).password).toBe('Password wajib diisi')
   })
 
   it('isian berisi spasi saja dianggap kosong', () => {
@@ -22,5 +22,83 @@ describe('validasiLogin', () => {
 
   it('data valid menghasilkan errors kosong', () => {
     expect(validasiLogin({ username: 'admin', password: 'demo123' })).toEqual({})
+  })
+})
+
+const PROFIL_VALID = {
+  nama: 'Bengkel Rotan Sejahtera',
+  pemilik: 'Bagus Prasetyo',
+  lokasi: 'Yogyakarta',
+  jenis_produk: 'Rotan',
+  no_hp: '081234567803',
+  deskripsi: ''
+}
+
+describe('validasiProfil', () => {
+  it('nomor HP berisi huruf ditolak', () => {
+    const errors = validasiProfil({ ...PROFIL_VALID, no_hp: '08123abc5678' })
+    expect(errors.no_hp).toBe('Nomor HP harus 10–13 digit angka')
+  })
+
+  it('jenis produk tidak bisa diubah selama ada penugasan aktif', () => {
+    const errors = validasiProfil(
+      { ...PROFIL_VALID, jenis_produk: 'Furnitur kayu' },
+      { adaPenugasanAktif: true, jenisProdukLama: 'Rotan' }
+    )
+    expect(errors.jenis_produk).toBe('Jenis produk tidak bisa diubah selama ada penugasan aktif')
+  })
+
+  it('data valid menghasilkan errors kosong', () => {
+    expect(validasiProfil(PROFIL_VALID, { adaPenugasanAktif: true, jenisProdukLama: 'Rotan' })).toEqual({})
+  })
+})
+
+describe('validasiKapasitas', () => {
+  it('kapasitas lebih kecil dari unit terpakai ditolak', () => {
+    const errors = validasiKapasitas({ kapasitas_per_bulan: '20', jumlah_pekerja: '8' }, 30)
+    expect(errors.kapasitas_per_bulan).toBe(
+      'Kapasitas tidak boleh lebih kecil dari unit yang sedang dikerjakan (30 unit)'
+    )
+  })
+
+  it('kapasitas desimal dan pekerja 0 ditolak', () => {
+    const errors = validasiKapasitas({ kapasitas_per_bulan: '40.5', jumlah_pekerja: '0' }, 0)
+    expect(errors.kapasitas_per_bulan).toBe('Kapasitas harus 1–1000 unit')
+    expect(errors.jumlah_pekerja).toBe('Jumlah pekerja harus 1–200 orang')
+  })
+
+  it('data valid menghasilkan errors kosong', () => {
+    expect(validasiKapasitas({ kapasitas_per_bulan: '50', jumlah_pekerja: '8' }, 30)).toEqual({})
+  })
+})
+
+const PESANAN_VALID = {
+  nama_produk: 'Meja Makan Jati 6 Kursi',
+  jenis_produk: 'Furnitur kayu',
+  spesifikasi: 'Meja jati 180 x 90 cm dengan 6 kursi',
+  jumlah: '20',
+  harga_per_unit: '4500000',
+  tenggat: '2026-12-17'
+}
+
+describe('validasiPesanan', () => {
+  it('tenggat hari ini ditolak', () => {
+    const errors = validasiPesanan({ ...PESANAN_VALID, tenggat: HARI_INI }, HARI_INI)
+    expect(errors.tenggat).toBe('Tenggat paling cepat besok')
+  })
+
+  it('spesifikasi 9 karakter ditolak', () => {
+    const errors = validasiPesanan({ ...PESANAN_VALID, spesifikasi: '123456789' }, HARI_INI)
+    expect(errors.spesifikasi).toBe('Spesifikasi minimal 10 karakter agar jelas bagi bengkel')
+  })
+
+  it('jumlah dan harga di luar batas ditolak', () => {
+    const errors = validasiPesanan({ ...PESANAN_VALID, jumlah: '10001', harga_per_unit: '999' }, HARI_INI)
+    expect(errors.jumlah).toBe('Jumlah harus 1–10.000 unit')
+    expect(errors.harga_per_unit).toBe('Harga per unit harus Rp1.000–Rp100.000.000')
+  })
+
+  it('data valid menghasilkan errors kosong', () => {
+    expect(validasiPesanan(PESANAN_VALID, HARI_INI)).toEqual({})
   })
 })

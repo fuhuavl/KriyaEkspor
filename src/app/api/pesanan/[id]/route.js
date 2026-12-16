@@ -1,0 +1,32 @@
+// GET /api/pesanan/[id] — detail pesanan dan progres per bengkel (FR-21). Admin, eksportir pemilik.
+// PUT /api/pesanan/[id] — ubah pesanan selama Menunggu pembagian (FR-20). Eksportir pemilik.
+import { detailPesanan, ubahPesanan } from '@/layanan/pesanan.js'
+import { berhasil, gagal, galatServer } from '@/lib/respon.js'
+import { wajibMasuk } from '@/lib/sesi.js'
+
+export const dynamic = 'force-dynamic'
+
+export async function GET(request, { params }) {
+  try {
+    const sesi = await wajibMasuk(request, ['admin', 'eksportir'])
+    if (!sesi.ok) return gagal(sesi.status, sesi.pesan)
+    const hasil = await detailPesanan(sesi.pengguna, Number(params.id))
+    if (!hasil.ok) return gagal(hasil.status, hasil.pesan, hasil.errors)
+    return berhasil(hasil.data)
+  } catch (galat) {
+    return galatServer(galat)
+  }
+}
+
+export async function PUT(request, { params }) {
+  try {
+    const sesi = await wajibMasuk(request, ['eksportir'])
+    if (!sesi.ok) return gagal(sesi.status, sesi.pesan)
+    const data = await request.json().catch(() => ({}))
+    const hasil = await ubahPesanan(sesi.pengguna, Number(params.id), data)
+    if (!hasil.ok) return gagal(hasil.status, hasil.pesan, hasil.errors)
+    return berhasil(hasil.data)
+  } catch (galat) {
+    return galatServer(galat)
+  }
+}
