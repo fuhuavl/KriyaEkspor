@@ -3,6 +3,7 @@ import { simpanHargaPokok } from '@/layanan/penugasan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
 
+// Handler PUT /api/penugasan/[id]/harga-pokok — simpan harga pokok (FR-14). Perajin pemilik.
 export async function PUT(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

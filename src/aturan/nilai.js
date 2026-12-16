@@ -45,6 +45,7 @@ export const BERANDA_ROLE = { admin: '/admin', perajin: '/perajin', eksportir: '
 // Nama role untuk tampilan.
 export const NAMA_ROLE = { admin: 'Admin Konsorsium', perajin: 'Perajin', eksportir: 'Eksportir' }
 
+// Mengembalikan alamat beranda sesuai role; role tak dikenal diarahkan ke /login.
 export function berandaRole(role) {
   return BERANDA_ROLE[role] || '/login'
 }

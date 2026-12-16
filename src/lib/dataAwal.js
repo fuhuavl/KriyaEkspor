@@ -7,8 +7,10 @@ const PASSWORD_DEMO = 'demo123'
 
 // Mengembalikan semua baris data awal sebagai objek biasa. Id ditulis sebagai angka.
 export function dataAwal(hariIni) {
+  // Pintasan: tanggal relatif terhadap hari ini (H(-3) = 3 hari lalu) agar data demo selalu terlihat baru.
   const H = (selisih) => tambahHari(hariIni, selisih)
   const password_hash = hashPassword(PASSWORD_DEMO)
+  // Membuat satu baris akun demo; semua akun memakai password demo yang sama.
   const akun = (id, username, nama, role, bengkel_id) => ({ id, username, password_hash, nama, role, bengkel_id, token_sesi: null })
 
   const pengguna = [

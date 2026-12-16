@@ -11,6 +11,7 @@ import { formatPersen, formatRupiah, kodeTampil } from '@/lib/format.js'
 
 const TARGET_MOV = 15
 
+// Isi halaman H-21 Margin: rata-rata margin bengkel dan tabel margin per penugasan (FR-18, Bagian 8.13).
 function IsiMargin() {
   const [data, setData] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -79,6 +80,8 @@ function IsiMargin() {
   )
 }
 
+// Halaman H-21 Margin: rata-rata margin bengkel dan tabel margin per penugasan (FR-18, Bagian 8.13).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanMargin() {
   return (
     <HalamanTerlindungi role="perajin">

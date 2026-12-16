@@ -6,6 +6,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/batch — daftar batch: perajin miliknya, admin dengan ?status= (FR-15, FR-26).
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['perajin', 'admin'])
@@ -18,6 +19,7 @@ export async function GET(request) {
   }
 }
 
+// Handler POST /api/batch — catat batch, juga dipakai draf (FR-15). Perajin.
 export async function POST(request) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

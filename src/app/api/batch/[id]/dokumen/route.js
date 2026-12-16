@@ -3,6 +3,7 @@ import { lengkapiDokumen } from '@/layanan/batch.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
 
+// Handler PUT /api/batch/[id]/dokumen — lengkapi dokumen (FR-16). Perajin pemilik.
 export async function PUT(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

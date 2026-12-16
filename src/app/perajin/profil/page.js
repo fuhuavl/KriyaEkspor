@@ -12,6 +12,7 @@ import { kodeTampil } from '@/lib/format.js'
 const URUTAN_PROFIL = ['nama', 'pemilik', 'lokasi', 'jenis_produk', 'no_hp', 'deskripsi']
 const URUTAN_KAPASITAS = ['kapasitas_per_bulan', 'jumlah_pekerja']
 
+// Satu baris isian form profil/kapasitas: label (tanda wajib bisa dimatikan), kolom input (children), dan pesan error.
 function Isian({ nama, label, wajib = true, error, children }) {
   return (
     <div className="isian">
@@ -24,6 +25,7 @@ function Isian({ nama, label, wajib = true, error, children }) {
   )
 }
 
+// Kotak pilihan (dropdown) dari daftar teks.
 function Pilihan({ nama, nilai, daftar, teksKosong, onChange }) {
   return (
     <select id={nama} name={nama} value={nilai} onChange={onChange}>
@@ -37,11 +39,13 @@ function Pilihan({ nama, nilai, daftar, teksKosong, onChange }) {
   )
 }
 
+// Memindahkan kursor ke kolom error pertama menurut urutan kolom.
 function fokusPertama(urutan, errors) {
   const pertama = urutan.find((nama) => errors[nama])
   if (pertama) document.getElementById(pertama)?.focus()
 }
 
+// Isi halaman H-13 Profil Bengkel: form profil (FR-08) dan form kapasitas (FR-09).
 function IsiProfil() {
   const { offline } = useApp()
   const [bengkel, setBengkel] = useState(null)
@@ -52,6 +56,7 @@ function IsiProfil() {
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [sedangProses, setSedangProses] = useState(false)
 
+  // Mengambil profil dan kapasitas bengkel dari API lalu mengisi kedua form.
   const muatData = useCallback(async () => {
     const hasil = await panggilApi('/api/bengkel/saya')
     if (!hasil.ok) return setPesan({ jenis: 'error', teks: hasil.pesan })
@@ -65,6 +70,7 @@ function IsiProfil() {
     muatData()
   }, [muatData])
 
+  // Fungsi bersama form profil dan kapasitas: kirim PUT ke API lalu tampilkan pesan dan muat ulang data.
   async function kirim(alamat, data, setErrors, urutan, teksSukses) {
     setSedangProses(true)
     const hasil = await panggilApi(alamat, { metode: 'PUT', data })
@@ -79,6 +85,7 @@ function IsiProfil() {
     await muatData()
   }
 
+  // Simpan profil bengkel: validasi lalu kirim.
   function simpanProfil(event) {
     event.preventDefault()
     const errors = validasiProfil(profil, { adaPenugasanAktif: bengkel.ada_penugasan_aktif, jenisProdukLama: bengkel.jenis_produk })
@@ -87,6 +94,7 @@ function IsiProfil() {
     kirim('/api/bengkel/saya', profil, setErrorProfil, URUTAN_PROFIL, 'Profil bengkel berhasil disimpan')
   }
 
+  // Simpan kapasitas dan jumlah pekerja: validasi lalu kirim.
   function simpanKapasitas(event) {
     event.preventDefault()
     const errors = validasiKapasitas(kapasitas, bengkel.unit_terpakai)
@@ -95,8 +103,11 @@ function IsiProfil() {
     kirim('/api/bengkel/saya/kapasitas', kapasitas, setErrorKapasitas, URUTAN_KAPASITAS, 'Kapasitas berhasil disimpan')
   }
 
+  // Menyimpan ketikan pengguna di form profil.
   const ubahProfil = (event) => setProfil({ ...profil, [event.target.name]: event.target.value })
+  // Menyimpan ketikan pengguna di form kapasitas.
   const ubahKapasitas = (event) => setKapasitas({ ...kapasitas, [event.target.name]: event.target.value })
+  // Atribut standar (id, name, value, onChange) untuk kolom form profil.
   const atribut = (nama) => ({ id: nama, name: nama, value: profil[nama] ?? '', onChange: ubahProfil })
 
   return (
@@ -159,6 +170,8 @@ function IsiProfil() {
   )
 }
 
+// Halaman H-13 Profil Bengkel: form profil (FR-08) dan form kapasitas (FR-09).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanProfil() {
   return (
     <HalamanTerlindungi role="perajin">

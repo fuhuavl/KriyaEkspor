@@ -35,10 +35,12 @@ function KotakForm({ judul, labelTombol, terkunci, sedangProses, butuhKoneksi, o
   )
 }
 
+// Menampilkan pesan error kecil di bawah kotak; tidak menampilkan apa-apa jika teks kosong.
 function Galat({ teks }) {
   return teks ? <p className="error-isian">{teks}</p> : null
 }
 
+// Isi halaman H-15 Detail Penugasan: info pesanan, kotak Batch Bahan, Status Produksi, Harga Pokok, gambar desain berwatermark, riwayat inspeksi (FR-11 sampai FR-14). Saat offline, status produksi disimpan sebagai draf dan kotak lain nonaktif (FR-05).
 function IsiDetail({ id }) {
   const { pengguna, offline, segarkanDraf } = useApp()
   const [penugasan, setPenugasan] = useState(null)
@@ -48,6 +50,7 @@ function IsiDetail({ id }) {
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [sedangProses, setSedangProses] = useState(false)
 
+  // Mengambil detail penugasan dan daftar batch bengkel dari API lalu mengisi semua kotak form.
   const muatData = useCallback(async () => {
     const [hasil, batch] = await Promise.all([panggilApi(`/api/penugasan/${id}`), panggilApi('/api/batch')])
     if (!hasil.ok) return setPesan({ jenis: 'error', teks: hasil.pesan })
@@ -82,8 +85,10 @@ function IsiDetail({ id }) {
   }
 
   const terkunci = penugasan.status === 'Lolos inspeksi'
+  // Menyimpan ketikan pengguna ke state isian.
   const ubah = (event) => setIsian({ ...isian, [event.target.name]: event.target.value })
 
+  // Fungsi bersama untuk ketiga kotak: jika isian valid kirim PUT ke API, lalu tampilkan pesan dan muat ulang data.
   async function kirim(alamat, data, errorIsian, teksSukses) {
     if (Object.keys(errorIsian).length > 0) {
       setErrors(errorIsian)
@@ -97,12 +102,14 @@ function IsiDetail({ id }) {
     if (hasil.ok || hasil.status === 409) await muatData()
   }
 
+  // Kotak Batch Bahan: pilih batch bahan untuk penugasan ini.
   function simpanBatch(event) {
     event.preventDefault()
     const errorIsian = isian.batch_id ? {} : { batch_id: 'Batch tidak ditemukan untuk bengkel ini' }
     kirim(`/api/penugasan/${id}/batch`, { batch_id: isian.batch_id }, errorIsian, 'Batch bahan berhasil dipilih')
   }
 
+  // Kotak Status Produksi: validasi status; offline disimpan sebagai draf, online dikirim ke API.
   function simpanStatus(event) {
     event.preventDefault()
     const masalah = cekStatusProduksi(penugasan, isian.status)
@@ -117,6 +124,7 @@ function IsiDetail({ id }) {
     kirim(`/api/penugasan/${id}/status`, data, errorIsian, `Status produksi menjadi ${isian.status}`)
   }
 
+  // Kotak Harga Pokok: simpan harga pokok per unit.
   function simpanHarga(event) {
     event.preventDefault()
     const data = { harga_pokok_per_unit: isian.harga_pokok_per_unit }
@@ -236,6 +244,8 @@ function IsiDetail({ id }) {
   )
 }
 
+// Halaman H-15 Detail Penugasan: info pesanan, kotak Batch Bahan, Status Produksi, Harga Pokok, gambar desain berwatermark, riwayat inspeksi (FR-11 sampai FR-14). Saat offline, status produksi disimpan sebagai draf dan kotak lain nonaktif (FR-05).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanDetailPenugasan({ params }) {
   return (
     <HalamanTerlindungi role="perajin">

@@ -6,10 +6,12 @@ import { STATUS_DOKUMEN_PEMASOK } from '@/aturan/nilai.js'
 
 const TIDAK_DITEMUKAN = { ok: false, status: 404, pesan: 'Data tidak ditemukan', errors: {} }
 
+// Membungkus errors validasi menjadi jawaban gagal (status 400) dengan pesan error pertama.
 function gagalValidasi(errors) {
   return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
 }
 
+// Daftar semua pemasok urut nama beserta jumlah batch yang memakainya.
 export async function daftarPemasok() {
   const semua = await prisma.pemasok.findMany({
     orderBy: { nama: 'asc' },
@@ -19,6 +21,7 @@ export async function daftarPemasok() {
   return { ok: true, data }
 }
 
+// Menambah pemasok baru setelah validasi (termasuk cek nama kembar).
 export async function tambahPemasok(data) {
   const isian = {
     nama: rapikan(data?.nama) ?? '',
@@ -32,6 +35,7 @@ export async function tambahPemasok(data) {
   return { ok: true, data: { id: baru.id } }
 }
 
+// Mengubah status dokumen pemasok (Lengkap atau Dalam proses).
 export async function ubahStatusPemasok(id, data) {
   if (!Number.isInteger(id) || id < 1) return TIDAK_DITEMUKAN
   const pemasok = await prisma.pemasok.findUnique({ where: { id } })

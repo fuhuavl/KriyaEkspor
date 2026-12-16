@@ -6,6 +6,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/unduh — berkas JSON semua tabel tanpa password_hash dan token_sesi (FR-31). Admin.
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['admin'])

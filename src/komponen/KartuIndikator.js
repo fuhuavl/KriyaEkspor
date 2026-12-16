@@ -8,6 +8,7 @@ function formatNilai(angka, satuan) {
   return formatPersen(angka)
 }
 
+// Kartu satu indikator MOV: nilai sekarang, baseline, target, dan label Tercapai atau Belum tercapai.
 export default function KartuIndikator({ indikator }) {
   const { nama, nilai, satuan, baseline, target, tercapai, arah } = indikator
   return (

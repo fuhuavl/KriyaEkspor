@@ -10,6 +10,7 @@ import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 import { validasiVerifikasi } from '@/aturan/validasi.js'
 
+// Kartu satu batch yang menunggu verifikasi: foto dokumen, pilihan Valid atau Tidak valid, dan catatan.
 function KartuBatch({ batch, onSelesai }) {
   const { offline } = useApp()
   const [isian, setIsian] = useState({ keputusan: '', catatan: '' })
@@ -17,6 +18,7 @@ function KartuBatch({ batch, onSelesai }) {
   const [sedangProses, setSedangProses] = useState(false)
   const awalan = `batch_${batch.id}`
 
+  // Simpan keputusan verifikasi: validasi (catatan wajib jika Tidak valid), lalu kirim ke API.
   async function simpan(event) {
     event.preventDefault()
     const errorIsian = validasiVerifikasi(isian)
@@ -101,10 +103,12 @@ function KartuBatch({ batch, onSelesai }) {
   )
 }
 
+// Isi halaman H-07 Verifikasi Batch: kartu batch Menunggu verifikasi dengan foto, Valid/Tidak valid, catatan (FR-26).
 function IsiVerifikasi() {
   const [daftar, setDaftar] = useState(null)
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
 
+  // Mengambil daftar batch berstatus Menunggu verifikasi dari API.
   const muatData = useCallback(async () => {
     const hasil = await panggilApi(`/api/batch?status=${encodeURIComponent('Menunggu verifikasi')}`)
     if (hasil.ok) setDaftar(hasil.data)
@@ -115,6 +119,7 @@ function IsiVerifikasi() {
     muatData()
   }, [muatData])
 
+  // Setelah simpan: tampilkan pesan sukses atau error, dan muat ulang daftar jika data sudah berubah.
   async function setelahSimpan(hasil, batch, keputusan) {
     if (hasil.ok) {
       setPesan({ jenis: 'sukses', teks: `${kodeTampil('BCH', batch.id)} disimpan sebagai ${keputusan}` })
@@ -136,6 +141,8 @@ function IsiVerifikasi() {
   )
 }
 
+// Halaman H-07 Verifikasi Batch: kartu batch Menunggu verifikasi dengan foto, Valid/Tidak valid, catatan (FR-26).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanVerifikasi() {
   return (
     <HalamanTerlindungi role="admin">

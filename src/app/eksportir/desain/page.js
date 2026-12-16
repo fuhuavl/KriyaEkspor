@@ -8,6 +8,7 @@ import KotakKosong from '@/komponen/KotakKosong.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 
+// Isi halaman H-27 Katalog Desain: kartu desain tanpa gambar dan tombol Pesan Desain Ini (FR-23).
 function IsiKatalog() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -44,6 +45,8 @@ function IsiKatalog() {
   )
 }
 
+// Halaman H-27 Katalog Desain: kartu desain tanpa gambar dan tombol Pesan Desain Ini (FR-23).
+// Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanKatalogDesain() {
   return (
     <HalamanTerlindungi role="eksportir">

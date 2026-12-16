@@ -12,6 +12,7 @@ import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 import { STATUS_PESANAN } from '@/aturan/nilai.js'
 
+// Isi halaman H-04 Daftar Pesanan admin: filter status dan tabel semua pesanan (FR-24).
 function IsiDaftar() {
   const [status, setStatus] = useState('')
   const [daftar, setDaftar] = useState(null)
@@ -89,6 +90,8 @@ function IsiDaftar() {
   )
 }
 
+// Halaman H-04 Daftar Pesanan admin: filter status dan tabel semua pesanan (FR-24).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanDaftarPesanan() {
   return (
     <HalamanTerlindungi role="admin">

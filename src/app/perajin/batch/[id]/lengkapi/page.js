@@ -14,6 +14,7 @@ import { validasiDokumen } from '@/aturan/validasi.js'
 
 const PERLU_DILENGKAPI = ['Dokumen dalam proses', 'Tidak valid']
 
+// Isi halaman H-18 Lengkapi Dokumen: nomor dokumen dan foto dokumen wajib (FR-16).
 function IsiLengkapi({ id }) {
   const { offline } = useApp()
   const [batch, setBatch] = useState(null)
@@ -51,6 +52,7 @@ function IsiLengkapi({ id }) {
     )
   }
 
+  // Simpan nomor dan foto dokumen: validasi (foto wajib), lalu kirim ke API.
   async function simpan(event) {
     event.preventDefault()
     const errorIsian = validasiDokumen(isian)
@@ -123,6 +125,8 @@ function IsiLengkapi({ id }) {
   )
 }
 
+// Halaman H-18 Lengkapi Dokumen: nomor dokumen dan foto dokumen wajib (FR-16).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanLengkapiDokumen({ params }) {
   return (
     <HalamanTerlindungi role="perajin">

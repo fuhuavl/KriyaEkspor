@@ -11,6 +11,7 @@ import {
 } from '@/aturan/indikator.js'
 
 const data = dataAwal('2026-12-16')
+// Pintasan untuk mengambil data bengkel dari data awal berdasarkan id.
 const bengkel = (id) => data.bengkel.find((isi) => isi.id === id)
 
 describe('hitungSisaKapasitas', () => {

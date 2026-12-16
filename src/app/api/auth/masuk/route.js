@@ -3,6 +3,7 @@ import { masuk } from '@/layanan/auth.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { pasangCookieSesi } from '@/lib/sesi.js'
 
+// Handler POST /api/auth/masuk — login, membuat cookie sesi (FR-01). Tanpa sesi.
 export async function POST(request) {
   try {
     const data = await request.json().catch(() => ({}))

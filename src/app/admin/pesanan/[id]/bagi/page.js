@@ -11,6 +11,7 @@ import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { cekPembagian } from '@/aturan/status.js'
 
+// Isi halaman H-06 Pembagian: tabel bengkel cocok dengan isian jumlah, ringkasan total, Simpan Pembagian (FR-25).
 function IsiPembagian({ id }) {
   const { offline } = useApp()
   const [data, setData] = useState(null)
@@ -20,6 +21,7 @@ function IsiPembagian({ id }) {
   const [sedangProses, setSedangProses] = useState(false)
   const [selesai, setSelesai] = useState(false)
 
+  // Mengambil data pembagian (pesanan dan bengkel kandidat) dari API dan mengosongkan isian jumlah.
   const muatData = useCallback(async () => {
     const hasil = await panggilApi(`/api/pesanan/${id}/pembagian`)
     if (!hasil.ok) return setPesan({ jenis: 'error', teks: hasil.pesan })
@@ -51,6 +53,7 @@ function IsiPembagian({ id }) {
   const sudahDibagi = Object.values(jumlah).reduce((total, isi) => total + (Number(isi) || 0), 0)
   const bolehSimpan = Object.keys(errors).length === 0 && !sedangProses && !selesai && !offline
 
+  // Simpan pembagian pesanan ke bengkel lewat API; jika sukses tampilkan pesan, jika gagal tampilkan error dari server.
   async function simpan() {
     setSedangProses(true)
     const hasil = await panggilApi(`/api/pesanan/${id}/pembagian`, { metode: 'POST', data: { jumlah } })
@@ -139,6 +142,8 @@ function IsiPembagian({ id }) {
   )
 }
 
+// Halaman H-06 Pembagian: tabel bengkel cocok dengan isian jumlah, ringkasan total, Simpan Pembagian (FR-25).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanPembagian({ params }) {
   return (
     <HalamanTerlindungi role="admin">

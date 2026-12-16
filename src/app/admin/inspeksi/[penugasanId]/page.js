@@ -17,6 +17,7 @@ import { BUTIR_INSPEKSI } from '@/aturan/nilai.js'
 
 const KOSONG = { cek_ukuran: null, cek_kadar_air: null, cek_konstruksi: null, cek_finishing: null, cek_permukaan: null, catatan: '', foto: null }
 
+// Tombol untuk kembali ke daftar inspeksi.
 function TombolKembali() {
   return (
     <Link href="/admin/inspeksi" className="tombol tombol-kedua">
@@ -25,6 +26,7 @@ function TombolKembali() {
   )
 }
 
+// Isi halaman H-09 Form Inspeksi: checklist lima butir, catatan, foto, hasil otomatis (FR-27). Saat offline, inspeksi disimpan sebagai draf (FR-05).
 function IsiFormInspeksi({ penugasanId }) {
   const { pengguna, offline, segarkanDraf } = useApp()
   const [penugasan, setPenugasan] = useState(null)
@@ -64,6 +66,7 @@ function IsiFormInspeksi({ penugasanId }) {
 
   const semuaDipilih = BUTIR_INSPEKSI.every((butir) => typeof isian[butir.nama] === 'boolean')
 
+  // Simpan inspeksi: validasi checklist; offline disimpan sebagai draf, online dikirim ke API dan hasil Lolos atau Tidak lolos ditampilkan.
   async function simpan(event) {
     event.preventDefault()
     const errorIsian = validasiInspeksi(isian)
@@ -159,6 +162,8 @@ function IsiFormInspeksi({ penugasanId }) {
   )
 }
 
+// Halaman H-09 Form Inspeksi: checklist lima butir, catatan, foto, hasil otomatis (FR-27). Saat offline, inspeksi disimpan sebagai draf (FR-05).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanFormInspeksi({ params }) {
   return (
     <HalamanTerlindungi role="admin">

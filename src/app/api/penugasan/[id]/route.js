@@ -5,6 +5,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/penugasan/[id] — detail, gambar desain, riwayat inspeksi, harga pokok (FR-11). Perajin pemilik.
 export async function GET(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

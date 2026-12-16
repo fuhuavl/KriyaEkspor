@@ -5,6 +5,7 @@ const JENIS_BOLEH = ['image/jpeg', 'image/png', 'image/webp']
 const UKURAN_MAKS = 10 * 1024 * 1024
 const LEBAR_MAKS = 800
 
+// Membaca berkas foto menjadi objek Image agar bisa digambar ke canvas untuk dikompres.
 function bacaGambar(berkas) {
   return new Promise((selesai, gagal) => {
     const alamat = URL.createObjectURL(berkas)

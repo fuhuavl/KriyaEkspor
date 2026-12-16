@@ -4,6 +4,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/auth/saya — data pengguna yang sedang masuk (FR-03). Semua role.
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request)

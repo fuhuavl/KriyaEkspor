@@ -3,6 +3,7 @@ import { keluar } from '@/layanan/auth.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { hapusCookieSesi, wajibMasuk } from '@/lib/sesi.js'
 
+// Handler POST /api/auth/keluar — logout, menghapus token dan cookie (FR-02). Semua role.
 export async function POST(request) {
   try {
     const sesi = await wajibMasuk(request)

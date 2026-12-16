@@ -10,6 +10,7 @@ import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 
+// Isi halaman H-19 Desain Saya: kartu desain milik bengkel dengan gambar berwatermark (FR-17).
 function IsiDesainSaya() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -48,6 +49,8 @@ function IsiDesainSaya() {
   )
 }
 
+// Halaman H-19 Desain Saya: kartu desain milik bengkel dengan gambar berwatermark (FR-17).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanDesainSaya() {
   return (
     <HalamanTerlindungi role="perajin">

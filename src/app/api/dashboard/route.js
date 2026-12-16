@@ -5,6 +5,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/dashboard — enam indikator MOV (FR-30). Admin.
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['admin'])

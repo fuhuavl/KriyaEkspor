@@ -15,10 +15,12 @@ import { JENIS_BAHAN, SATUAN_VOLUME } from '@/aturan/nilai.js'
 
 const URUTAN = ['jenis_bahan', 'volume', 'satuan', 'pemasok_id', 'tanggal_terima', 'no_dokumen', 'foto_dokumen']
 
+// Isian form batch yang masih kosong (tanggal terima diisi hari ini).
 function kosong() {
   return { jenis_bahan: '', volume: '', satuan: '', pemasok_id: '', tanggal_terima: hariIni(), no_dokumen: '', foto_dokumen: null }
 }
 
+// Satu baris isian form batch: label dengan tanda wajib, kolom input (children), dan pesan error di bawahnya.
 function Isian({ nama, label, wajib = true, error, children }) {
   return (
     <div className="isian">
@@ -31,6 +33,7 @@ function Isian({ nama, label, wajib = true, error, children }) {
   )
 }
 
+// Isi halaman H-17 Catat Batch: form batch dengan foto (FR-15). Saat offline disimpan sebagai draf (FR-05).
 function IsiCatatBatch() {
   const { pengguna, offline, segarkanDraf } = useApp()
   const [daftarPemasok, setDaftarPemasok] = useState([])
@@ -46,12 +49,14 @@ function IsiCatatBatch() {
     })
   }, [])
 
+  // Menampilkan pesan error dan memindahkan kursor ke kolom error pertama.
   function tampilkanErrors(daftarError) {
     setErrors(daftarError)
     const pertama = URUTAN.find((nama) => daftarError[nama])
     if (pertama) document.getElementById(pertama)?.focus()
   }
 
+  // Simpan batch: validasi; offline disimpan sebagai draf, online dikirim ke API.
   async function simpan(event) {
     event.preventDefault()
     const errorIsian = validasiBatch(isian, hariIni())
@@ -76,9 +81,12 @@ function IsiCatatBatch() {
     setPesan({ jenis: 'sukses', teks: `Batch ${kodeTampil('BCH', hasil.data.id)} berhasil dicatat (${hasil.data.status})` })
   }
 
+  // Menyimpan ketikan pengguna ke state isian.
   const ubah = (event) => setIsian({ ...isian, [event.target.name]: event.target.value })
+  // Atribut standar (id, name, value, onChange) yang dipasang ke setiap kolom input.
   const atribut = (nama) => ({ id: nama, name: nama, value: isian[nama], onChange: ubah })
 
+  // Kotak pilihan (dropdown) dari daftar teks.
   function Pilihan({ nama, teksKosong, daftar }) {
     return (
       <select {...atribut(nama)}>
@@ -144,6 +152,8 @@ function IsiCatatBatch() {
   )
 }
 
+// Halaman H-17 Catat Batch: form batch dengan foto (FR-15). Saat offline disimpan sebagai draf (FR-05).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanCatatBatch() {
   return (
     <HalamanTerlindungi role="perajin">

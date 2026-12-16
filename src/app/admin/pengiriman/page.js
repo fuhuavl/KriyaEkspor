@@ -13,6 +13,7 @@ import { formatTanggal, hariIni } from '@/lib/tanggal.js'
 import { cekPengiriman } from '@/aturan/status.js'
 import { validasiPengiriman } from '@/aturan/validasi.js'
 
+// Kartu satu pesanan: status tiap bengkel dan form Catat Pengiriman (aktif hanya jika pesanan Siap dikirim).
 function KartuPesanan({ pesanan, onSelesai }) {
   const { offline } = useApp()
   const [isian, setIsian] = useState({ tanggal_kirim: hariIni(), keterangan_kirim: '' })
@@ -21,6 +22,7 @@ function KartuPesanan({ pesanan, onSelesai }) {
   const awalan = `pesanan_${pesanan.id}`
   const siap = pesanan.status === 'Siap dikirim'
 
+  // Catat pengiriman: validasi tanggal dan keterangan, lalu kirim ke API.
   async function simpan(event) {
     event.preventDefault()
     const errorIsian = {
@@ -92,10 +94,12 @@ function KartuPesanan({ pesanan, onSelesai }) {
   )
 }
 
+// Isi halaman H-10 Pengiriman: kartu pesanan dengan status per bengkel dan form Catat Pengiriman (FR-28).
 function IsiPengiriman() {
   const [daftar, setDaftar] = useState(null)
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
 
+  // Mengambil daftar pesanan siap dikirim dan dalam produksi dari API.
   const muatData = useCallback(async () => {
     const hasil = await panggilApi('/api/pengiriman')
     if (hasil.ok) setDaftar(hasil.data)
@@ -106,6 +110,7 @@ function IsiPengiriman() {
     muatData()
   }, [muatData])
 
+  // Setelah simpan: tampilkan pesan sukses atau error, dan muat ulang daftar jika data sudah berubah.
   async function setelahSimpan(hasil, pesanan) {
     if (hasil.ok) {
       setPesan({ jenis: 'sukses', teks: `Pengiriman ${kodeTampil('PSN', pesanan.id)} berhasil dicatat. Status pesanan: Dikirim` })
@@ -127,6 +132,8 @@ function IsiPengiriman() {
   )
 }
 
+// Halaman H-10 Pengiriman: kartu pesanan dengan status per bengkel dan form Catat Pengiriman (FR-28).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanPengiriman() {
   return (
     <HalamanTerlindungi role="admin">

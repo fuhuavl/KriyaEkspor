@@ -1,6 +1,8 @@
 // panggilApi: satu-satunya cara halaman mengambil dan mengirim data (Bagian 13.2). Di browser.
 // Selalu mengembalikan { ok, data, pesan, errors, status } tanpa melempar error.
 
+// Memanggil API server lewat fetch dan selalu mengembalikan objek hasil (tidak pernah melempar error).
+// Jika koneksi gagal, status 0 dan pesan "Tidak bisa terhubung ke server".
 export async function panggilApi(alamat, { metode = 'GET', data } = {}) {
   let respon
   try {

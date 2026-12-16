@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma.js'
 import { buatToken, cocokPassword, dataPengguna } from '@/lib/sesi.js'
 import { validasiLogin, rapikan } from '@/aturan/validasi.js'
 
+// Login: validasi isian, cek username dan password, lalu buat token sesi baru dan simpan di pengguna.
 export async function masuk(data) {
   const isian = { username: rapikan(data?.username), password: rapikan(data?.password) }
   const errors = validasiLogin(isian)
@@ -24,6 +25,7 @@ export async function masuk(data) {
   return { ok: true, data: { pengguna: dataPengguna(diperbarui), token } }
 }
 
+// Logout: menghapus token sesi pengguna di database.
 export async function keluar(penggunaId) {
   await prisma.pengguna.update({ where: { id: penggunaId }, data: { token_sesi: null } })
   return { ok: true, data: null }

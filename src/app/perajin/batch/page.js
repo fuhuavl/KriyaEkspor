@@ -11,6 +11,7 @@ import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 
+// Isi halaman H-16 Daftar Batch: tabel batch dan statusnya, tombol Catat Batch dan Lengkapi Dokumen (FR-15, FR-16).
 function IsiDaftarBatch() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -79,6 +80,8 @@ function IsiDaftarBatch() {
   )
 }
 
+// Halaman H-16 Daftar Batch: tabel batch dan statusnya, tombol Catat Batch dan Lengkapi Dokumen (FR-15, FR-16).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanDaftarBatch() {
   return (
     <HalamanTerlindungi role="perajin">

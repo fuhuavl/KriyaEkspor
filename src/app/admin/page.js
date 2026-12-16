@@ -8,6 +8,7 @@ import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { hariIni } from '@/lib/tanggal.js'
 
+// Isi halaman H-03 Dashboard MOV: enam kartu indikator dan tombol Unduh Data JSON (FR-30, FR-31).
 function IsiDashboard() {
   const { offline } = useApp()
   const [daftar, setDaftar] = useState(null)
@@ -69,6 +70,8 @@ function IsiDashboard() {
   )
 }
 
+// Halaman H-03 Dashboard MOV: enam kartu indikator dan tombol Unduh Data JSON (FR-30, FR-31).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanDashboard() {
   return (
     <HalamanTerlindungi role="admin">

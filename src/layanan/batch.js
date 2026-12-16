@@ -8,6 +8,7 @@ import { STATUS_BATCH } from '@/aturan/nilai.js'
 
 const TIDAK_DITEMUKAN = { ok: false, status: 404, pesan: 'Data tidak ditemukan', errors: {} }
 
+// Membungkus errors validasi menjadi jawaban gagal (status 400) dengan pesan error pertama.
 function gagalValidasi(errors) {
   return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
 }

@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma.js'
 import { isiDataAwal } from '@/lib/dataAwal.js'
 import { hariIni } from '@/lib/tanggal.js'
 
+// Mengembalikan seluruh database ke data demo awal (semua sesi login ikut terhapus).
 export async function resetDataDemo() {
   await isiDataAwal(prisma, hariIni())
   return { ok: true, data: null }

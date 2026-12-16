@@ -18,6 +18,7 @@ export default function HalamanTerlindungi({ role, children }) {
 
   useEffect(() => {
     let masihTerpasang = true
+    // Menanyakan ke server siapa yang login, lalu memutuskan halaman boleh ditampilkan atau pengguna dialihkan.
     async function periksaSesi() {
       const hasil = await panggilApi('/api/auth/saya')
       if (!masihTerpasang) return

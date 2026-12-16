@@ -5,6 +5,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/margin — ringkasan margin bengkel sendiri (FR-18). Perajin.
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

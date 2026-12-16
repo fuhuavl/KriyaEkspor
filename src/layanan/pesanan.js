@@ -53,6 +53,7 @@ function barisProgres(penugasan) {
   }
 }
 
+// Bentuk detail pesanan: data ringkasan ditambah spesifikasi, desain, dan progres per bengkel.
 function detail(pesanan) {
   return {
     ...ringkasan(pesanan),
@@ -75,6 +76,7 @@ function rapikanIsian(data) {
   }
 }
 
+// Mengubah isian form (teks) menjadi data siap simpan, dengan jumlah dan harga sebagai angka.
 function keData(isian) {
   return { ...isian, jumlah: Number(isian.jumlah), harga_per_unit: Number(isian.harga_per_unit) }
 }
@@ -102,6 +104,7 @@ async function ambilPesanan(pengguna, id) {
   return pesanan
 }
 
+// Detail satu pesanan yang boleh dilihat pengguna (eksportir hanya miliknya sendiri).
 export async function detailPesanan(pengguna, id) {
   const pesanan = await ambilPesanan(pengguna, id)
   if (!pesanan) return TIDAK_DITEMUKAN
@@ -161,6 +164,7 @@ async function kandidatPembagian(db, jenisProduk) {
   }))
 }
 
+// Data untuk halaman bagi pesanan: ringkasan pesanan dan bengkel kandidat beserta sisa kapasitasnya.
 export async function dataPembagian(pengguna, id) {
   const pesanan = await ambilPesanan(pengguna, id)
   if (!pesanan) return TIDAK_DITEMUKAN

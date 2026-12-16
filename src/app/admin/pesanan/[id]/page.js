@@ -11,6 +11,7 @@ import { panggilApi } from '@/lib/api.js'
 import { formatRupiah, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 
+// Isi halaman H-05 Detail Pesanan admin: data pesanan, tabel progres per bengkel, tombol Bagi ke Bengkel jika Menunggu pembagian (FR-21, FR-24, FR-25).
 function IsiDetail({ id }) {
   const [pesanan, setPesanan] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -84,6 +85,8 @@ function IsiDetail({ id }) {
   )
 }
 
+// Halaman H-05 Detail Pesanan admin: data pesanan, tabel progres per bengkel, tombol Bagi ke Bengkel jika Menunggu pembagian (FR-21, FR-24, FR-25).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanDetailPesananAdmin({ params }) {
   return (
     <HalamanTerlindungi role="admin">

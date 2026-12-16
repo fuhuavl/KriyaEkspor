@@ -33,16 +33,19 @@ const MENU = {
   ]
 }
 
+// Menentukan apakah item menu sedang aktif berdasarkan alamat halaman saat ini.
 function menuAktif(item, alamat) {
   return item.akhir ? alamat === item.ke : alamat === item.ke || alamat.startsWith(`${item.ke}/`)
 }
 
+// Kerangka halaman setelah login: menu atas (status online, simulasi offline, draf, keluar), menu navigasi sesuai role, dan isi halaman.
 export default function Layout({ children }) {
   const { pengguna, setPengguna, offline, simulasiOffline, setSimulasiOffline, jumlahDraf } = useApp()
   const router = useRouter()
   const alamat = usePathname()
   const [sedangKeluar, setSedangKeluar] = useState(false)
 
+  // Logout: panggil API keluar, pindah ke halaman Login, lalu kosongkan data pengguna.
   async function tekanKeluar() {
     setSedangKeluar(true)
     await panggilApi('/api/auth/keluar', { metode: 'POST' })

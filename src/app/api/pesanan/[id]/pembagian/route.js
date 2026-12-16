@@ -6,6 +6,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/pesanan/[id]/pembagian — bengkel cocok, sisa kapasitas, penugasan aktif (FR-25). Admin.
 export async function GET(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['admin'])
@@ -18,6 +19,7 @@ export async function GET(request, { params }) {
   }
 }
 
+// Handler POST /api/pesanan/[id]/pembagian — simpan pembagian (FR-25). Admin.
 export async function POST(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['admin'])

@@ -26,12 +26,14 @@ function waktuDibuat(iso) {
   return `${formatTanggal(tanggal)} ${String(waktu.getHours()).padStart(2, '0')}.${String(waktu.getMinutes()).padStart(2, '0')}`
 }
 
+// Isi halaman H-02 Draf: daftar draf milik pengguna, tombol Kirim, Kirim Semua dan Hapus (FR-06, Bagian 8.3).
 function IsiDraf() {
   const { pengguna, offline, segarkanDraf } = useApp()
   const [daftar, setDaftar] = useState([])
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [sedangProses, setSedangProses] = useState(false)
 
+  // Membaca draf milik pengguna dari localStorage dan memperbarui angka Draf (n) di menu atas.
   const muatDraf = useCallback(() => {
     setDaftar(daftarDraf(pengguna.id))
     segarkanDraf()
@@ -50,6 +52,7 @@ function IsiDraf() {
     return hasil
   }
 
+  // Mengirim satu draf ke server; draf yang berhasil dihapus dari browser.
   async function tekanKirim(draf) {
     setSedangProses(true)
     const hasil = await kirimSatu(draf)
@@ -58,6 +61,7 @@ function IsiDraf() {
     muatDraf()
   }
 
+  // Mengirim semua draf berurutan lalu menampilkan ringkasan: berapa terkirim dan berapa gagal.
   async function tekanKirimSemua() {
     setSedangProses(true)
     let terkirim = 0
@@ -72,6 +76,7 @@ function IsiDraf() {
     muatDraf()
   }
 
+  // Menghapus satu draf dari browser setelah pengguna mengonfirmasi.
   function tekanHapus(draf) {
     if (!window.confirm('Hapus draf ini? Isiannya tidak bisa dikembalikan.')) return
     hapusDraf(draf.id)
@@ -110,6 +115,8 @@ function IsiDraf() {
   )
 }
 
+// Halaman H-02 Draf: daftar draf milik pengguna, tombol Kirim, Kirim Semua dan Hapus (FR-06, Bagian 8.3).
+// Dilindungi HalamanTerlindungi (hanya role admin dan perajin).
 export default function HalamanDraf() {
   return (
     <HalamanTerlindungi role={['admin', 'perajin']}>

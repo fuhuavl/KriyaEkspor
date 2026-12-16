@@ -5,6 +5,7 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/bengkel — direktori bengkel tanpa angka kapasitas dan harga pokok (FR-22). Eksportir.
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['eksportir'])

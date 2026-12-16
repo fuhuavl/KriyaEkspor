@@ -4,6 +4,7 @@ import LabelStatus from './LabelStatus.js'
 import TabelGeser from './TabelGeser.js'
 import KotakKosong from './KotakKosong.js'
 
+// Tabel progres pesanan per bengkel (status produksi, inspeksi terakhir, bukti asal batch).
 export default function TabelProgres({ progres }) {
   if (!progres || progres.length === 0) {
     return <KotakKosong teks="Pesanan belum dibagi ke bengkel" />

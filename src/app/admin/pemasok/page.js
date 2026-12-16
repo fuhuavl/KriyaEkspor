@@ -15,6 +15,7 @@ import { STATUS_DOKUMEN_PEMASOK } from '@/aturan/nilai.js'
 const URUTAN = ['nama', 'lokasi', 'status_dokumen']
 const KOSONG = { nama: '', lokasi: '', status_dokumen: '' }
 
+// Isi halaman H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29). Tidak ada tombol hapus agar riwayat batch tetap utuh (Bagian 8.14 aturan 4).
 function IsiPemasok() {
   const { offline } = useApp()
   const [daftar, setDaftar] = useState(null)
@@ -23,6 +24,7 @@ function IsiPemasok() {
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [sedangProses, setSedangProses] = useState(false)
 
+  // Mengambil daftar pemasok dari API lalu menyimpannya di state.
   const muatData = useCallback(async () => {
     const hasil = await panggilApi('/api/pemasok')
     if (hasil.ok) setDaftar(hasil.data)
@@ -33,12 +35,14 @@ function IsiPemasok() {
     muatData()
   }, [muatData])
 
+  // Menampilkan pesan error dan memindahkan kursor ke kolom error pertama.
   function tampilkanErrors(daftarError) {
     setErrors(daftarError)
     const pertama = URUTAN.find((nama) => daftarError[nama])
     if (pertama) document.getElementById(pertama)?.focus()
   }
 
+  // Menambah pemasok baru: validasi (termasuk nama kembar), kirim ke API, lalu muat ulang daftar.
   async function tambah(event) {
     event.preventDefault()
     const errorIsian = validasiPemasok(isian, (daftar || []).map((pemasok) => pemasok.nama))
@@ -56,6 +60,7 @@ function IsiPemasok() {
     await muatData()
   }
 
+  // Mengubah status dokumen satu pemasok lewat API lalu memuat ulang daftar.
   async function ubahStatus(pemasok, status) {
     const hasil = await panggilApi(`/api/pemasok/${pemasok.id}`, { metode: 'PUT', data: { status_dokumen: status } })
     if (hasil.ok) setPesan({ jenis: 'sukses', teks: `Status dokumen ${pemasok.nama} menjadi ${status}` })
@@ -63,6 +68,7 @@ function IsiPemasok() {
     await muatData()
   }
 
+  // Menyimpan ketikan pengguna di form tambah pemasok ke state isian.
   const ubah = (event) => setIsian({ ...isian, [event.target.name]: event.target.value })
 
   return (
@@ -152,6 +158,8 @@ function IsiPemasok() {
   )
 }
 
+// Halaman H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29). Tidak ada tombol hapus agar riwayat batch tetap utuh (Bagian 8.14 aturan 4).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanPemasok() {
   return (
     <HalamanTerlindungi role="admin">

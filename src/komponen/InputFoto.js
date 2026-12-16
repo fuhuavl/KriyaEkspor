@@ -3,10 +3,12 @@
 import { useState } from 'react'
 import { kompresFoto } from '@/lib/foto.js'
 
+// Kolom unggah foto: memperkecil foto, menampilkan pratinjau, dan tombol Hapus Foto.
 export default function InputFoto({ id, label, wajib = false, nilai, onChange, error }) {
   const [errorBerkas, setErrorBerkas] = useState('')
   const [sedangProses, setSedangProses] = useState(false)
 
+  // Saat pengguna memilih berkas: kompres foto lalu kirim hasilnya ke halaman lewat onChange; tampilkan error jika gagal.
   async function pilihBerkas(event) {
     const berkas = event.target.files?.[0]
     event.target.value = ''

@@ -9,6 +9,7 @@ import FormPesanan from '@/komponen/FormPesanan.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 
+// Isi halaman H-23 Buat Pesanan (FR-19). Menerima ?desain=<id> dari Katalog Desain untuk mengisi desain, nama produk dan jenis produk (FR-23, Bagian 8.4 langkah 1).
 function IsiBuatPesanan({ desainId }) {
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [idBaru, setIdBaru] = useState(null)
@@ -27,6 +28,7 @@ function IsiBuatPesanan({ desainId }) {
     })
   }, [desainId])
 
+  // Membuat pesanan baru lewat API (POST); hasilnya dikembalikan agar form bisa menampilkan error.
   async function simpan(data) {
     const hasil = await panggilApi('/api/pesanan', { metode: 'POST', data })
     if (hasil.ok) {
@@ -65,6 +67,8 @@ function IsiBuatPesanan({ desainId }) {
   )
 }
 
+// Halaman H-23 Buat Pesanan (FR-19). Menerima ?desain=<id> dari Katalog Desain untuk mengisi desain, nama produk dan jenis produk (FR-23, Bagian 8.4 langkah 1).
+// Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanBuatPesanan({ searchParams }) {
   return (
     <HalamanTerlindungi role="eksportir">

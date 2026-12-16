@@ -15,6 +15,7 @@ const MENU_BESAR = [
   { ke: '/perajin/profil', label: 'Profil Bengkel' }
 ]
 
+// Isi halaman H-12 Beranda Perajin: tiga kotak ringkas dan tombol besar menuju menu (FR-10).
 function IsiBeranda() {
   const [ringkas, setRingkas] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -66,6 +67,8 @@ function IsiBeranda() {
   )
 }
 
+// Halaman H-12 Beranda Perajin: tiga kotak ringkas dan tombol besar menuju menu (FR-10).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanBerandaPerajin() {
   return (
     <HalamanTerlindungi role="perajin">

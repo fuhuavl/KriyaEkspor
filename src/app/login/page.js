@@ -21,6 +21,7 @@ const AKUN_DEMO = [
   { username: 'balicraft', nama: 'CV Bali Craft Export', role: 'eksportir' }
 ]
 
+// Halaman H-01 Login: form masuk, tabel akun demo, dan tombol Reset Data Demo (FR-01, FR-07). Tanpa HalamanTerlindungi karena bisa dibuka tanpa login.
 export default function HalamanLogin() {
   const { setPengguna } = useApp()
   const router = useRouter()
@@ -33,6 +34,7 @@ export default function HalamanLogin() {
   const refUsername = useRef(null)
   const refPassword = useRef(null)
 
+  // Saat tombol Masuk ditekan: validasi isian, panggil API login, lalu pindah ke beranda sesuai role.
   async function tekanMasuk(event) {
     event.preventDefault()
     setPesanSukses('')
@@ -57,6 +59,7 @@ export default function HalamanLogin() {
     router.replace(berandaRole(hasil.data.role))
   }
 
+  // Reset Data Demo: setelah konfirmasi, kembalikan database ke data awal dan hapus draf offline di browser.
   async function tekanReset() {
     if (!window.confirm('Semua data akan kembali seperti awal. Lanjutkan?')) return
     setSedangProses(true)

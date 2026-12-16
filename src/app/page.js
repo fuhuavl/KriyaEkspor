@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { panggilApi } from '@/lib/api.js'
 import { berandaRole } from '@/aturan/nilai.js'
 
+// Halaman "/": cek login lalu arahkan ke beranda sesuai role, atau ke halaman Login.
 export default function HalamanAwal() {
   const router = useRouter()
 

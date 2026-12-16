@@ -7,6 +7,8 @@ import { wajibMasuk } from '@/lib/sesi.js'
 
 export const dynamic = 'force-dynamic'
 
+// Handler GET /api/pesanan — daftar pesanan dengan status dihitung, filter ?status= (FR-21, FR-24).
+// Admin melihat semua, eksportir hanya miliknya.
 export async function GET(request) {
   try {
     const sesi = await wajibMasuk(request, ['admin', 'eksportir'])
@@ -19,6 +21,7 @@ export async function GET(request) {
   }
 }
 
+// Handler POST /api/pesanan — buat pesanan (FR-19). Eksportir.
 export async function POST(request) {
   try {
     const sesi = await wajibMasuk(request, ['eksportir'])

@@ -12,6 +12,7 @@ import {
 
 const TIDAK_DITEMUKAN = { ok: false, status: 404, pesan: 'Data tidak ditemukan', errors: {} }
 
+// Membungkus errors validasi menjadi jawaban gagal (status 400) dengan pesan error pertama.
 function gagalValidasi(errors) {
   return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
 }
@@ -37,12 +38,14 @@ function dataProfil(bengkel) {
   }
 }
 
+// Mengambil profil dan kapasitas bengkel milik perajin yang sedang login.
 export async function profilBengkelSaya(pengguna) {
   const bengkel = await ambilBengkelSaya(pengguna)
   if (!bengkel) return TIDAK_DITEMUKAN
   return { ok: true, data: dataProfil(bengkel) }
 }
 
+// Menyimpan perubahan profil bengkel (nama, lokasi, jenis produk, dsb.) setelah divalidasi.
 export async function simpanProfil(pengguna, data) {
   const bengkel = await ambilBengkelSaya(pengguna)
   if (!bengkel) return TIDAK_DITEMUKAN
@@ -68,6 +71,7 @@ export async function simpanProfil(pengguna, data) {
   return { ok: true, data: dataProfil(diperbarui) }
 }
 
+// Menyimpan kapasitas per bulan dan jumlah pekerja; kapasitas tidak boleh di bawah unit yang sedang dikerjakan.
 export async function simpanKapasitas(pengguna, data) {
   const bengkel = await ambilBengkelSaya(pengguna)
   if (!bengkel) return TIDAK_DITEMUKAN

@@ -9,6 +9,7 @@ const AppContext = createContext(null)
 // Simulasi Offline tetap aktif setelah halaman dimuat ulang (TS-16).
 const KUNCI_SIMULASI = 'kriyaekspor_simulasi_offline'
 
+// Pembungkus seluruh aplikasi: menyimpan pengguna yang login, status offline, dan jumlah draf agar bisa dipakai semua halaman.
 export function AppProvider({ children }) {
   const [pengguna, setPengguna] = useState(null)
   const [browserOffline, setBrowserOffline] = useState(false)
@@ -16,6 +17,7 @@ export function AppProvider({ children }) {
   const [jumlahDraf, setJumlahDraf] = useState(0)
 
   useEffect(() => {
+    // Mengecek apakah browser sedang online lalu menyimpan hasilnya di state.
     const perbarui = () => setBrowserOffline(!navigator.onLine)
     perbarui()
     try {
@@ -31,6 +33,7 @@ export function AppProvider({ children }) {
     }
   }, [])
 
+  // Menyalakan atau mematikan tombol Simulasi Offline dan mengingatnya di localStorage (dipakai saat demo tanpa harus mematikan wifi).
   const setSimulasiOffline = useCallback((aktif) => {
     setSimulasi(aktif)
     try {
@@ -40,6 +43,7 @@ export function AppProvider({ children }) {
     }
   }, [])
 
+  // Menghitung ulang jumlah draf offline milik pengguna yang login (angka pada tautan "Draf (n)").
   const segarkanDraf = useCallback(() => {
     setJumlahDraf(pengguna ? daftarDraf(pengguna.id).length : 0)
   }, [pengguna])
@@ -58,6 +62,7 @@ export function AppProvider({ children }) {
   return <AppContext.Provider value={nilai}>{children}</AppContext.Provider>
 }
 
+// Pintasan bagi halaman untuk mengambil data bersama (pengguna, status offline, jumlah draf).
 export function useApp() {
   return useContext(AppContext)
 }

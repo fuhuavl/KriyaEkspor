@@ -3,6 +3,7 @@ import { simpanKapasitas } from '@/layanan/bengkel.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
 
+// Handler PUT /api/bengkel/saya/kapasitas — simpan kapasitas dan jumlah pekerja (FR-09). Perajin.
 export async function PUT(request) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

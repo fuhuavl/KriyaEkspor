@@ -3,6 +3,7 @@ import { pilihBatch } from '@/layanan/penugasan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
 
+// Handler PUT /api/penugasan/[id]/batch — pilih batch bahan (FR-12). Perajin pemilik.
 export async function PUT(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['perajin'])

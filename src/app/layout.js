@@ -6,6 +6,7 @@ export const metadata = {
   title: 'KriyaEkspor'
 }
 
+// Kerangka HTML untuk semua halaman, dibungkus AppProvider supaya data bersama tersedia di mana-mana.
 export default function RootLayout({ children }) {
   return (
     <html lang="id">

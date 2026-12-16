@@ -8,6 +8,7 @@ import FormPesanan from '@/komponen/FormPesanan.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 
+// Mengubah data pesanan dari server menjadi isian awal form (angka dijadikan teks).
 function isianAwal(pesanan) {
   return {
     nama_produk: pesanan.nama_produk,
@@ -19,11 +20,13 @@ function isianAwal(pesanan) {
   }
 }
 
+// Isi halaman H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu pembagian (FR-20).
 function IsiUbah({ id }) {
   const [pesanan, setPesanan] = useState(null)
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [versi, setVersi] = useState(0)
 
+  // Mengambil data pesanan dari API untuk mengisi form ubah.
   const muatData = useCallback(async () => {
     const hasil = await panggilApi(`/api/pesanan/${id}`)
     if (hasil.ok) {
@@ -39,6 +42,7 @@ function IsiUbah({ id }) {
     muatData()
   }, [muatData])
 
+  // Menyimpan perubahan pesanan lewat API (PUT); hasilnya dikembalikan agar form bisa menampilkan error.
   async function simpan(data) {
     const hasil = await panggilApi(`/api/pesanan/${id}`, { metode: 'PUT', data })
     if (hasil.ok) {
@@ -80,6 +84,8 @@ function IsiUbah({ id }) {
   )
 }
 
+// Halaman H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu pembagian (FR-20).
+// Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanUbahPesanan({ params }) {
   return (
     <HalamanTerlindungi role="eksportir">

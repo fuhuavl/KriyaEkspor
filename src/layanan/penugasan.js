@@ -9,6 +9,7 @@ import { ringkasanMargin } from '@/aturan/indikator.js'
 const TIDAK_DITEMUKAN = { ok: false, status: 404, pesan: 'Data tidak ditemukan', errors: {} }
 const SUDAH_LOLOS = { ok: false, status: 409, pesan: 'Penugasan sudah lolos inspeksi dan tidak bisa diubah', errors: {} }
 
+// Membungkus errors validasi menjadi jawaban gagal (status 400) dengan pesan error pertama.
 function gagalValidasi(errors) {
   return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
 }
@@ -89,6 +90,7 @@ export async function daftarPenugasan(pengguna) {
   return { ok: true, data }
 }
 
+// Detail satu penugasan milik bengkel perajin yang login.
 export async function detailPenugasan(pengguna, id) {
   const penugasan = await ambilPenugasan(pengguna, id)
   if (!penugasan) return TIDAK_DITEMUKAN

@@ -2,6 +2,7 @@
 // Halaman error ramah agar tidak muncul layar putih (Bagian 14.4).
 import { useEffect } from 'react'
 
+// Halaman cadangan saat ada error tak terduga: mencatat error di console dan menyediakan tombol Muat Ulang.
 export default function HalamanError({ error }) {
   useEffect(() => {
     console.error(error)

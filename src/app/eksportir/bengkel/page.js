@@ -9,6 +9,7 @@ import { panggilApi } from '@/lib/api.js'
 import { formatPersen, kodeTampil } from '@/lib/format.js'
 import { JENIS_PRODUK, LOKASI_BENGKEL } from '@/aturan/nilai.js'
 
+// Kotak pilihan filter (lokasi atau jenis produk) dengan opsi "Semua".
 function Saring({ nama, label, nilai, daftar, onChange }) {
   return (
     <div className="isian">
@@ -25,6 +26,7 @@ function Saring({ nama, label, nilai, daftar, onChange }) {
   )
 }
 
+// Isi halaman H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel (FR-22). Angka kapasitas pasti dan harga pokok tidak pernah ditampilkan (Bagian 8.12).
 function IsiDirektori() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -74,6 +76,8 @@ function IsiDirektori() {
   )
 }
 
+// Halaman H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel (FR-22). Angka kapasitas pasti dan harga pokok tidak pernah ditampilkan (Bagian 8.12).
+// Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanDirektori() {
   return (
     <HalamanTerlindungi role="eksportir">

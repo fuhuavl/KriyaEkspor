@@ -3,6 +3,7 @@ import { catatPengiriman } from '@/layanan/pesanan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
 
+// Handler POST /api/pesanan/[id]/pengiriman — catat pengiriman (FR-28). Admin.
 export async function POST(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['admin'])

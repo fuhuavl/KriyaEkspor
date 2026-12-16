@@ -10,6 +10,7 @@ import LabelStatus from '@/komponen/LabelStatus.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 
+// Isi halaman H-08 Daftar Inspeksi: tabel penugasan berstatus Selesai produksi (FR-27).
 function IsiDaftarInspeksi() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -77,6 +78,8 @@ function IsiDaftarInspeksi() {
   )
 }
 
+// Halaman H-08 Daftar Inspeksi: tabel penugasan berstatus Selesai produksi (FR-27).
+// Dilindungi HalamanTerlindungi (hanya role admin).
 export default function HalamanDaftarInspeksi() {
   return (
     <HalamanTerlindungi role="admin">

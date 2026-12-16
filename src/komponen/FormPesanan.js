@@ -12,6 +12,7 @@ const URUTAN = ['nama_produk', 'jenis_produk', 'spesifikasi', 'jumlah', 'harga_p
 
 const KOSONG = { nama_produk: '', jenis_produk: '', spesifikasi: '', jumlah: '', harga_per_unit: '', tenggat: '' }
 
+// Satu baris isian form: label dengan tanda wajib, kolom input (children), dan pesan error di bawahnya.
 function Isian({ nama, label, error, children }) {
   return (
     <div className="isian">
@@ -24,22 +25,26 @@ function Isian({ nama, label, error, children }) {
   )
 }
 
+// Form pesanan untuk Buat Pesanan dan Ubah Pesanan: validasi di browser dulu, baru kirim lewat onSimpan.
 export default function FormPesanan({ awal, isiDesain, labelTombol, onSimpan }) {
   const { offline } = useApp()
   const [isian, setIsian] = useState({ ...KOSONG, ...isiDesain, ...awal })
   const [errors, setErrors] = useState({})
   const [sedangProses, setSedangProses] = useState(false)
 
+  // Menyimpan ketikan pengguna ke state isian sesuai nama kolomnya.
   function ubah(event) {
     setIsian({ ...isian, [event.target.name]: event.target.value })
   }
 
+  // Menampilkan pesan error dan memindahkan kursor ke kolom error pertama.
   function tampilkanErrors(daftarError) {
     setErrors(daftarError)
     const pertama = URUTAN.find((nama) => daftarError[nama])
     if (pertama) document.getElementById(pertama)?.focus()
   }
 
+  // Saat tombol simpan ditekan: validasi isian, kirim ke server, lalu tampilkan error atau kosongkan form jika sukses.
   async function tekanSimpan(event) {
     event.preventDefault()
     const errorIsian = validasiPesanan(isian, hariIni())
@@ -51,6 +56,7 @@ export default function FormPesanan({ awal, isiDesain, labelTombol, onSimpan }) 
     if (hasil.ok && !awal) setIsian({ ...KOSONG, ...isiDesain })
   }
 
+  // Atribut standar (id, name, value, onChange) yang dipasang ke setiap kolom input.
   const atribut = (nama) => ({ id: nama, name: nama, value: isian[nama], onChange: ubah })
 
   return (

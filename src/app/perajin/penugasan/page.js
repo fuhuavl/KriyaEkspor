@@ -12,6 +12,7 @@ import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 import { penugasanAktif } from '@/aturan/indikator.js'
 
+// Tabel daftar penugasan (kode, pesanan, produk, jumlah, tenggat, status) dengan tautan ke detail.
 function TabelPenugasan({ daftar, teksKosong }) {
   if (daftar.length === 0) return <KotakKosong teks={teksKosong} />
   return (
@@ -50,6 +51,7 @@ function TabelPenugasan({ daftar, teksKosong }) {
   )
 }
 
+// Isi halaman H-14 Daftar Penugasan: aktif (tenggat paling dekat lebih dulu) dan Selesai (FR-10).
 function IsiDaftar() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -85,6 +87,8 @@ function IsiDaftar() {
   )
 }
 
+// Halaman H-14 Daftar Penugasan: aktif (tenggat paling dekat lebih dulu) dan Selesai (FR-10).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanDaftarPenugasan() {
   return (
     <HalamanTerlindungi role="perajin">

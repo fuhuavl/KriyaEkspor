@@ -2,6 +2,7 @@
 
 const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
+// Mengubah angka jadi 2 digit, misalnya 5 menjadi "05".
 function duaDigit(angka) {
   return String(angka).padStart(2, '0')
 }

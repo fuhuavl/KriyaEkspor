@@ -3,6 +3,7 @@ import { ubahStatusPemasok } from '@/layanan/pemasok.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
 
+// Handler PUT /api/pemasok/[id] — ubah status dokumen pemasok (FR-29). Admin.
 export async function PUT(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['admin'])

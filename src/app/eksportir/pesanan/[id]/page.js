@@ -10,6 +10,7 @@ import { panggilApi } from '@/lib/api.js'
 import { formatRupiah, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 
+// Isi halaman H-24 Detail Pesanan eksportir: data pesanan, tabel progres, tombol Ubah (FR-20, FR-21).
 function IsiDetail({ id }) {
   const [pesanan, setPesanan] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -84,6 +85,8 @@ function IsiDetail({ id }) {
   )
 }
 
+// Halaman H-24 Detail Pesanan eksportir: data pesanan, tabel progres, tombol Ubah (FR-20, FR-21).
+// Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanDetailPesanan({ params }) {
   return (
     <HalamanTerlindungi role="eksportir">

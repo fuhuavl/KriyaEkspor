@@ -11,6 +11,7 @@ import { panggilApi } from '@/lib/api.js'
 import { formatRupiah, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 
+// Isi halaman H-22 Pesanan Saya: tabel pesanan milik eksportir dengan status (FR-21).
 function DaftarPesanan() {
   const [daftar, setDaftar] = useState(null)
   const [pesanError, setPesanError] = useState('')
@@ -71,6 +72,8 @@ function DaftarPesanan() {
   )
 }
 
+// Halaman H-22 Pesanan Saya: tabel pesanan milik eksportir dengan status (FR-21).
+// Dilindungi HalamanTerlindungi (hanya role eksportir).
 export default function HalamanPesananSaya() {
   return (
     <HalamanTerlindungi role="eksportir">

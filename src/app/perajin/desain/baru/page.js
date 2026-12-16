@@ -14,6 +14,7 @@ import { JENIS_PRODUK } from '@/aturan/nilai.js'
 const URUTAN = ['nama', 'jenis_produk', 'deskripsi', 'foto']
 const KOSONG = { nama: '', jenis_produk: '', deskripsi: '', foto: null }
 
+// Satu baris isian form desain: label dengan tanda wajib, kolom input (children), dan pesan error di bawahnya.
 function Isian({ nama, label, error, children }) {
   return (
     <div className="isian">
@@ -26,6 +27,7 @@ function Isian({ nama, label, error, children }) {
   )
 }
 
+// Isi halaman H-20 Tambah Desain: nama, jenis produk, deskripsi dan foto wajib (FR-17).
 function IsiTambahDesain() {
   const { offline } = useApp()
   const [isian, setIsian] = useState(KOSONG)
@@ -33,12 +35,14 @@ function IsiTambahDesain() {
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [sedangProses, setSedangProses] = useState(false)
 
+  // Menampilkan pesan error dan memindahkan kursor ke kolom error pertama.
   function tampilkanErrors(daftarError) {
     setErrors(daftarError)
     const pertama = URUTAN.find((nama) => daftarError[nama])
     if (pertama) document.getElementById(pertama)?.focus()
   }
 
+  // Simpan desain baru: validasi (foto wajib), lalu kirim ke API.
   async function simpan(event) {
     event.preventDefault()
     const errorIsian = validasiDesain(isian)
@@ -55,7 +59,9 @@ function IsiTambahDesain() {
     setPesan({ jenis: 'sukses', teks: `Desain ${kodeTampil('DSN', hasil.data.id)} berhasil disimpan` })
   }
 
+  // Menyimpan ketikan pengguna ke state isian.
   const ubah = (event) => setIsian({ ...isian, [event.target.name]: event.target.value })
+  // Atribut standar (id, name, value, onChange) yang dipasang ke setiap kolom input.
   const atribut = (nama) => ({ id: nama, name: nama, value: isian[nama], onChange: ubah })
 
   return (
@@ -95,6 +101,8 @@ function IsiTambahDesain() {
   )
 }
 
+// Halaman H-20 Tambah Desain: nama, jenis produk, deskripsi dan foto wajib (FR-17).
+// Dilindungi HalamanTerlindungi (hanya role perajin).
 export default function HalamanTambahDesain() {
   return (
     <HalamanTerlindungi role="perajin">

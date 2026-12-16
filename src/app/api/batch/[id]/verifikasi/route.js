@@ -3,6 +3,7 @@ import { verifikasiBatch } from '@/layanan/batch.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'
 
+// Handler PUT /api/batch/[id]/verifikasi — verifikasi batch (FR-26). Admin.
 export async function PUT(request, { params }) {
   try {
     const sesi = await wajibMasuk(request, ['admin'])

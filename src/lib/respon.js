@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server'
 import { hapusCookieSesi } from './sesi.js'
 
+// Membuat jawaban API sukses: { ok: true, data } dengan status HTTP (default 200).
 export function berhasil(data, status = 200) {
   return NextResponse.json({ ok: true, data }, { status })
 }
