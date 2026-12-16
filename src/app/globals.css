@@ -165,7 +165,7 @@ td input { width: 100px; min-height: 44px; padding: 8px; font-size: 16px; border
 
 /* ---------- Desain dan inspeksi (Tahap 4) ---------- */
 
-.gambar-watermark { position: relative; display: inline-block; max-width: 100%; margin-bottom: 12px; user-select: none; }
+.gambar-watermark { position: relative; display: inline-block; max-width: 100%; margin-bottom: 12px; overflow: hidden; user-select: none; }
 .gambar-watermark img { display: block; max-width: 100%; max-height: 320px; border: 1px solid #d5d9d0; border-radius: 6px; pointer-events: none; }
 .teks-watermark {
   position: absolute;
