@@ -1,6 +1,7 @@
 'use client'
 // Form pesanan yang dipakai Buat Pesanan (H-23) dan Ubah Pesanan (H-25).
 // onSimpan(data) memanggil API dan mengembalikan hasil panggilApi.
+// isiDesain: isian awal dari katalog desain (desain_id, nama_produk, jenis_produk), hanya untuk Buat Pesanan.
 import { useState } from 'react'
 import { validasiPesanan } from '@/aturan/validasi.js'
 import { JENIS_PRODUK } from '@/aturan/nilai.js'
@@ -22,8 +23,8 @@ function Isian({ nama, label, error, children }) {
   )
 }
 
-export default function FormPesanan({ awal, labelTombol, onSimpan }) {
-  const [isian, setIsian] = useState({ ...KOSONG, ...awal })
+export default function FormPesanan({ awal, isiDesain, labelTombol, onSimpan }) {
+  const [isian, setIsian] = useState({ ...KOSONG, ...isiDesain, ...awal })
   const [errors, setErrors] = useState({})
   const [sedangProses, setSedangProses] = useState(false)
 
@@ -45,7 +46,7 @@ export default function FormPesanan({ awal, labelTombol, onSimpan }) {
     const hasil = await onSimpan(isian)
     setSedangProses(false)
     tampilkanErrors(hasil.ok ? {} : hasil.errors || {})
-    if (hasil.ok && !awal) setIsian(KOSONG)
+    if (hasil.ok && !awal) setIsian({ ...KOSONG, ...isiDesain })
   }
 
   const atribut = (nama) => ({ id: nama, name: nama, value: isian[nama], onChange: ubah })

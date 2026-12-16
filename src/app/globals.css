@@ -163,6 +163,29 @@ td input { width: 100px; min-height: 44px; padding: 8px; font-size: 16px; border
 .menu-besar { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .menu-besar .tombol { min-height: 64px; font-size: 18px; }
 
+/* ---------- Desain dan inspeksi (Tahap 4) ---------- */
+
+.gambar-watermark { position: relative; display: inline-block; max-width: 100%; margin-bottom: 12px; user-select: none; }
+.gambar-watermark img { display: block; max-width: 100%; max-height: 320px; border: 1px solid #d5d9d0; border-radius: 6px; pointer-events: none; }
+.teks-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  color: rgba(161, 42, 30, 0.45);
+  transform: rotate(-20deg);
+  pointer-events: none;
+}
+.tempat-gambar { display: flex; align-items: center; justify-content: center; min-height: 120px; padding: 12px; margin-bottom: 12px; text-align: center; color: #5b645d; background: #eef1ea; border: 1px dashed #9aa294; border-radius: 6px; }
+.butir-checklist { padding: 8px 0; border-bottom: 1px solid #e4e7e2; }
+.butir-checklist:last-child { border-bottom: none; }
+.hasil-otomatis { font-weight: bold; margin: 0 0 16px; }
+
 @media (max-width: 480px) {
   .data-ringkas { grid-template-columns: 1fr; }
   .data-ringkas dd { margin-bottom: 6px; }

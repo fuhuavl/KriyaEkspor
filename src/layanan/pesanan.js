@@ -1,9 +1,9 @@
 // Layanan pesanan: daftar, detail dengan progres, buat, ubah (FR-19, FR-20, FR-21, FR-24)
-// dan pembagian ke bengkel (FR-25). Hanya di server. Harga pokok tidak pernah ikut dikirim.
+// pembagian ke bengkel (FR-25) dan pengiriman (FR-28). Hanya di server. Harga pokok tidak pernah ikut dikirim.
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
-import { rapikan, validasiPesanan } from '@/aturan/validasi.js'
-import { cekPembagian, statusPesanan } from '@/aturan/status.js'
+import { bilanganBulat, rapikan, validasiPengiriman, validasiPesanan } from '@/aturan/validasi.js'
+import { cekPembagian, cekPengiriman, statusPesanan } from '@/aturan/status.js'
 import { hitungSisaKapasitas, penugasanAktif } from '@/aturan/indikator.js'
 import { STATUS_PESANAN } from '@/aturan/nilai.js'
 
@@ -109,14 +109,23 @@ export async function detailPesanan(pengguna, id) {
 }
 
 // Pesanan baru: tanggal pesan hari ini dan langsung Menunggu pembagian (Bagian 8.4 aturan 2).
+// desain_id opsional, diisi jika dibuat dari katalog desain (FR-23).
 export async function buatPesanan(pengguna, data) {
   const isian = rapikanIsian(data)
   const errors = validasiPesanan(isian, hariIni())
+  const desainId = rapikan(data?.desain_id)
+  let desain = null
+  if (desainId !== undefined && desainId !== null && desainId !== '') {
+    desain = bilanganBulat(desainId, 1, Number.MAX_SAFE_INTEGER)
+      ? await prisma.desain.findUnique({ where: { id: Number(desainId) } })
+      : null
+    if (!desain) errors.desain_id = 'Desain tidak ditemukan'
+  }
   if (Object.keys(errors).length > 0) {
     return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
   }
   const baru = await prisma.pesanan.create({
-    data: { ...keData(isian), eksportir_id: pengguna.id, tanggal_pesan: hariIni() }
+    data: { ...keData(isian), desain_id: desain ? desain.id : null, eksportir_id: pengguna.id, tanggal_pesan: hariIni() }
   })
   return { ok: true, data: { id: baru.id } }
 }
@@ -181,4 +190,35 @@ export async function simpanPembagian(pengguna, id, data) {
     for (const isi of baris) await tx.penugasan.create({ data: isi })
     return { ok: true, data: { id } }
   })
+}
+
+// Pesanan Dalam produksi dan Siap dikirim dengan status per bengkel (Bagian 8.11 langkah 1 dan 2).
+export async function daftarPengiriman() {
+  const semua = await prisma.pesanan.findMany({ include: SERTAKAN, orderBy: { id: 'asc' } })
+  const data = semua
+    .map((pesanan) => ({
+      ...detail(pesanan),
+      jumlah_lolos: pesanan.penugasan.filter((isi) => isi.status === 'Lolos inspeksi').length,
+      jumlah_bengkel: pesanan.penugasan.length
+    }))
+    .filter((pesanan) => ['Dalam produksi', 'Siap dikirim'].includes(pesanan.status))
+  return { ok: true, data }
+}
+
+// Catat pengiriman: tanggal kirim dan keterangan; setelah itu pesanan Dikirim (Bagian 8.11 langkah 3 sampai 6).
+export async function catatPengiriman(id, data) {
+  if (!Number.isInteger(id) || id < 1) return TIDAK_DITEMUKAN
+  const pesanan = await prisma.pesanan.findUnique({ where: { id }, include: { penugasan: true } })
+  if (!pesanan) return TIDAK_DITEMUKAN
+  const isian = { tanggal_kirim: rapikan(data?.tanggal_kirim) ?? '', keterangan_kirim: rapikan(data?.keterangan_kirim) ?? '' }
+  const status = statusPesanan(pesanan, pesanan.penugasan)
+  if (status === 'Dikirim') return { ok: false, status: 409, pesan: 'Pesanan sudah dikirim dan tidak bisa diubah', errors: {} }
+  const errorStatus = cekPengiriman(status, isian.tanggal_kirim, pesanan.tanggal_pesan, hariIni())
+  if (errorStatus.pesanan) return { ok: false, status: 409, pesan: errorStatus.pesanan, errors: {} }
+  const errors = validasiPengiriman(isian, pesanan.tanggal_pesan, hariIni())
+  if (Object.keys(errors).length > 0) {
+    return { ok: false, status: 400, pesan: Object.values(errors)[0], errors }
+  }
+  await prisma.pesanan.update({ where: { id }, data: isian })
+  return { ok: true, data: { id } }
 }

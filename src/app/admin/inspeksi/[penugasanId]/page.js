@@ -1,0 +1,158 @@
+'use client'
+// H-09 Form Inspeksi: checklist lima butir, catatan, foto, hasil otomatis (FR-27).
+// Tombol Simpan sebagai Draf saat offline ditambahkan di Tahap 5.
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
+import Pesan from '@/komponen/Pesan.js'
+import LabelStatus from '@/komponen/LabelStatus.js'
+import InputFoto from '@/komponen/InputFoto.js'
+import { panggilApi } from '@/lib/api.js'
+import { kodeTampil } from '@/lib/format.js'
+import { validasiInspeksi } from '@/aturan/validasi.js'
+import { hasilChecklist } from '@/aturan/status.js'
+import { BUTIR_INSPEKSI } from '@/aturan/nilai.js'
+
+const KOSONG = { cek_ukuran: null, cek_kadar_air: null, cek_konstruksi: null, cek_finishing: null, cek_permukaan: null, catatan: '', foto: null }
+
+function TombolKembali() {
+  return (
+    <Link href="/admin/inspeksi" className="tombol tombol-kedua">
+      Kembali ke Daftar Inspeksi
+    </Link>
+  )
+}
+
+function IsiFormInspeksi({ penugasanId }) {
+  const [penugasan, setPenugasan] = useState(null)
+  const [sudahDimuat, setSudahDimuat] = useState(false)
+  const [isian, setIsian] = useState(KOSONG)
+  const [errors, setErrors] = useState({})
+  const [pesan, setPesan] = useState({ jenis: '', teks: '' })
+  const [sedangProses, setSedangProses] = useState(false)
+  const [tersimpan, setTersimpan] = useState(null)
+
+  useEffect(() => {
+    panggilApi('/api/inspeksi').then((hasil) => {
+      if (!hasil.ok) setPesan({ jenis: 'error', teks: hasil.pesan })
+      else setPenugasan(hasil.data.find((isi) => String(isi.id) === String(penugasanId)) || null)
+      setSudahDimuat(true)
+    })
+  }, [penugasanId])
+
+  if (!sudahDimuat) return <p>Memuat...</p>
+  if (tersimpan) {
+    return (
+      <>
+        <h1>Inspeksi {kodeTampil('PNG', tersimpan.penugasan_id)}</h1>
+        <Pesan jenis="sukses" teks={`Inspeksi ke-${tersimpan.inspeksi_ke} tersimpan dengan hasil ${tersimpan.hasil}`} />
+        <TombolKembali />
+      </>
+    )
+  }
+  if (!penugasan) {
+    return (
+      <>
+        <Pesan jenis="error" teks={pesan.teks || 'Penugasan ini tidak sedang menunggu inspeksi'} />
+        <TombolKembali />
+      </>
+    )
+  }
+
+  const semuaDipilih = BUTIR_INSPEKSI.every((butir) => typeof isian[butir.nama] === 'boolean')
+
+  async function simpan(event) {
+    event.preventDefault()
+    const errorIsian = validasiInspeksi(isian)
+    setErrors(errorIsian)
+    if (Object.keys(errorIsian).length > 0) {
+      const pertama = errorIsian.checklist ? `${BUTIR_INSPEKSI[0].nama}_sesuai` : errorIsian.catatan ? 'catatan' : 'foto'
+      return document.getElementById(pertama)?.focus()
+    }
+    setSedangProses(true)
+    const hasil = await panggilApi('/api/inspeksi', { metode: 'POST', data: { ...isian, penugasan_id: penugasan.id } })
+    setSedangProses(false)
+    if (hasil.ok) return setTersimpan({ ...hasil.data, penugasan_id: penugasan.id })
+    setErrors(hasil.errors || {})
+    setPesan({ jenis: 'error', teks: hasil.pesan })
+    if (hasil.status === 409) setPenugasan(null)
+  }
+
+  return (
+    <>
+      <h1>Inspeksi {kodeTampil('PNG', penugasan.id)}</h1>
+      <Pesan jenis={pesan.jenis} teks={pesan.teks} />
+      <section className="kotak">
+        <dl className="data-ringkas">
+          <dt>Bengkel</dt>
+          <dd>{penugasan.bengkel.nama}</dd>
+          <dt>Produk</dt>
+          <dd>
+            {kodeTampil('PSN', penugasan.pesanan_id)} {penugasan.pesanan.nama_produk}
+          </dd>
+          <dt>Spesifikasi</dt>
+          <dd>{penugasan.pesanan.spesifikasi}</dd>
+          <dt>Jumlah</dt>
+          <dd>{penugasan.jumlah} unit</dd>
+          <dt>Batch</dt>
+          <dd>{penugasan.batch ? `${kodeTampil('BCH', penugasan.batch.id)} ${penugasan.batch.jenis_bahan} (${penugasan.batch.status})` : 'Batch belum dipilih'}</dd>
+          <dt>Inspeksi ke</dt>
+          <dd>{penugasan.inspeksi_ke}</dd>
+        </dl>
+      </section>
+      <form className="kotak" onSubmit={simpan} noValidate>
+        <h2>
+          Checklist <span className="wajib">*</span>
+        </h2>
+        {BUTIR_INSPEKSI.map((butir) => (
+          <div key={butir.nama} className="butir-checklist">
+            <strong>{butir.label}</strong>
+            <div className="pilihan-radio">
+              {[
+                { nilai: true, teks: 'Sesuai', akhiran: 'sesuai' },
+                { nilai: false, teks: 'Tidak sesuai', akhiran: 'tidak' }
+              ].map((pilihan) => (
+                <label key={pilihan.akhiran}>
+                  <input
+                    id={`${butir.nama}_${pilihan.akhiran}`}
+                    type="radio"
+                    name={butir.nama}
+                    checked={isian[butir.nama] === pilihan.nilai}
+                    onChange={() => setIsian({ ...isian, [butir.nama]: pilihan.nilai })}
+                  />
+                  {pilihan.teks}
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+        {errors.checklist && <p className="error-isian">{errors.checklist}</p>}
+        <br />
+        <div className="isian">
+          <label htmlFor="catatan">Catatan</label>
+          <textarea id="catatan" rows={3} value={isian.catatan} onChange={(event) => setIsian({ ...isian, catatan: event.target.value })} />
+          {errors.catatan && <p className="error-isian">{errors.catatan}</p>}
+        </div>
+        <InputFoto id="foto" label="Foto inspeksi" nilai={isian.foto} onChange={(foto) => setIsian({ ...isian, foto })} error={errors.foto} />
+        <p className="catatan">Catatan dan foto wajib jika ada butir Tidak sesuai.</p>
+        <p className="hasil-otomatis">
+          Hasil: {semuaDipilih ? <LabelStatus status={hasilChecklist(isian)} /> : 'Pilih semua butir checklist'}
+        </p>
+        <div className="baris-tombol">
+          <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+            Simpan Inspeksi
+          </button>
+          <TombolKembali />
+        </div>
+      </form>
+    </>
+  )
+}
+
+export default function HalamanFormInspeksi({ params }) {
+  return (
+    <HalamanTerlindungi role="admin">
+      <IsiFormInspeksi penugasanId={params.penugasanId} />
+    </HalamanTerlindungi>
+  )
+}

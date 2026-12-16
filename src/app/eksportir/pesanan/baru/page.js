@@ -1,16 +1,31 @@
 'use client'
-// H-23 Buat Pesanan (FR-19). Isian desain dari katalog (?desain=) ditambahkan di Tahap 4.
+// H-23 Buat Pesanan (FR-19). Menerima ?desain=<id> dari Katalog Desain untuk mengisi desain,
+// nama produk dan jenis produk (FR-23, Bagian 8.4 langkah 1).
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import FormPesanan from '@/komponen/FormPesanan.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 
-function IsiBuatPesanan() {
+function IsiBuatPesanan({ desainId }) {
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
   const [idBaru, setIdBaru] = useState(null)
+  const [desain, setDesain] = useState(null)
+  const [siap, setSiap] = useState(!desainId)
+
+  useEffect(() => {
+    setDesain(null)
+    if (!desainId) return setSiap(true)
+    setSiap(false)
+    panggilApi('/api/desain').then((hasil) => {
+      const ketemu = hasil.ok ? hasil.data.find((isi) => String(isi.id) === String(desainId)) : null
+      if (ketemu) setDesain(ketemu)
+      else setPesan({ jenis: 'error', teks: hasil.ok ? 'Desain tidak ditemukan' : hasil.pesan })
+      setSiap(true)
+    })
+  }, [desainId])
 
   async function simpan(data) {
     const hasil = await panggilApi('/api/pesanan', { metode: 'POST', data })
@@ -24,6 +39,8 @@ function IsiBuatPesanan() {
     return hasil
   }
 
+  const isiDesain = desain ? { desain_id: desain.id, nama_produk: desain.nama, jenis_produk: desain.jenis_produk } : undefined
+
   return (
     <>
       <h1>Buat Pesanan</h1>
@@ -34,15 +51,24 @@ function IsiBuatPesanan() {
           <Link href="/eksportir">Kembali ke Pesanan Saya</Link>
         </p>
       )}
-      <FormPesanan labelTombol="Simpan Pesanan" onSimpan={simpan} />
+      {desain && (
+        <p className="catatan">
+          Desain: {kodeTampil('DSN', desain.id)} {desain.nama} ({desain.bengkel.nama})
+        </p>
+      )}
+      {siap ? (
+        <FormPesanan key={desain ? desain.id : 'kosong'} isiDesain={isiDesain} labelTombol="Simpan Pesanan" onSimpan={simpan} />
+      ) : (
+        <p>Memuat...</p>
+      )}
     </>
   )
 }
 
-export default function HalamanBuatPesanan() {
+export default function HalamanBuatPesanan({ searchParams }) {
   return (
     <HalamanTerlindungi role="eksportir">
-      <IsiBuatPesanan />
+      <IsiBuatPesanan desainId={searchParams?.desain} />
     </HalamanTerlindungi>
   )
 }

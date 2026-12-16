@@ -1,8 +1,6 @@
 // Aturan status (Bagian 8). Fungsi murni tanpa Prisma, dipakai browser dan server.
-// Tahap 3: statusPesanan, cekPembagian, cekStatusProduksi, statusAwalBatch.
-// hasilChecklist, cekInspeksi dan cekPengiriman ditambahkan di Tahap 4.
-import { STATUS_PRODUKSI } from './nilai.js'
-import { bilanganBulat } from './validasi.js'
+import { BUTIR_INSPEKSI, STATUS_PRODUKSI } from './nilai.js'
+import { bilanganBulat, errorTanggalKirim, validasiInspeksi } from './validasi.js'
 
 // Status pesanan dihitung, tidak disimpan (Bagian 8.4 aturan 4, asumsi A11).
 // daftarPenugasan: penugasan milik pesanan ini.
@@ -71,4 +69,28 @@ export function cekStatusProduksi(penugasan, statusBaru) {
 // Status awal batch: ada foto dokumen = Menunggu verifikasi (Bagian 8.8 aturan 3).
 export function statusAwalBatch(adaFoto) {
   return adaFoto ? 'Menunggu verifikasi' : 'Dokumen dalam proses'
+}
+
+// Hasil inspeksi: Lolos jika kelima butir Sesuai (true), selain itu Tidak lolos (asumsi A12).
+export function hasilChecklist(cek) {
+  return BUTIR_INSPEKSI.every((butir) => cek[butir.nama] === true) ? 'Lolos' : 'Tidak lolos'
+}
+
+// Inspeksi hanya untuk penugasan Selesai produksi (Bagian 8.9 langkah 1 dan 8).
+// Mengembalikan null jika boleh, atau { kode, pesan, errors }.
+export function cekInspeksi(penugasan, data) {
+  if (penugasan.status !== 'Selesai produksi') {
+    return { kode: 409, pesan: 'Penugasan ini tidak sedang menunggu inspeksi', errors: {} }
+  }
+  const errors = validasiInspeksi(data)
+  if (Object.keys(errors).length > 0) return { kode: 400, pesan: Object.values(errors)[0], errors }
+  return null
+}
+
+// Catat pengiriman hanya jika pesanan Siap dikirim dan tanggalnya benar (Bagian 8.11).
+// Mengembalikan errors (kosong jika boleh disimpan).
+export function cekPengiriman(status, tanggalKirim, tanggalPesan, hariIni) {
+  if (status !== 'Siap dikirim') return { pesanan: 'Belum semua bengkel lolos inspeksi' }
+  const galatTanggal = errorTanggalKirim(tanggalKirim, tanggalPesan, hariIni)
+  return galatTanggal ? { tanggal_kirim: galatTanggal } : {}
 }

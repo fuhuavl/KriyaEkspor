@@ -30,6 +30,15 @@ export const HASIL_INSPEKSI = ['Lolos', 'Tidak lolos']
 
 export const STATUS_PESANAN = ['Menunggu pembagian', 'Dalam produksi', 'Siap dikirim', 'Dikirim']
 
+// Lima butir checklist inspeksi (Bagian 8.9 langkah 2), sesuai kolom tabel Inspeksi.
+export const BUTIR_INSPEKSI = [
+  { nama: 'cek_ukuran', label: 'Ukuran sesuai spesifikasi' },
+  { nama: 'cek_kadar_air', label: 'Kadar air bahan sesuai standar' },
+  { nama: 'cek_konstruksi', label: 'Sambungan dan konstruksi kuat' },
+  { nama: 'cek_finishing', label: 'Finishing rata dan warna sesuai' },
+  { nama: 'cek_permukaan', label: 'Tidak ada cacat permukaan' }
+]
+
 // Beranda setiap role (Bagian 8.2 langkah 3).
 export const BERANDA_ROLE = { admin: '/admin', perajin: '/perajin', eksportir: '/eksportir' }
 

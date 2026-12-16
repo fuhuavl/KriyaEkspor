@@ -1,6 +1,6 @@
 'use client'
 // H-15 Detail Penugasan: info pesanan, kotak Batch Bahan, Status Produksi, Harga Pokok,
-// riwayat inspeksi (FR-11 sampai FR-14). Gambar desain berwatermark ditambahkan di Tahap 4.
+// gambar desain berwatermark, riwayat inspeksi (FR-11 sampai FR-14).
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
@@ -8,6 +8,7 @@ import Pesan from '@/komponen/Pesan.js'
 import LabelStatus from '@/komponen/LabelStatus.js'
 import TabelGeser from '@/komponen/TabelGeser.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
+import GambarWatermark from '@/komponen/GambarWatermark.js'
 import { panggilApi } from '@/lib/api.js'
 import { formatRupiah, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
@@ -134,6 +135,9 @@ function IsiDetail({ id }) {
           <dt>Desain</dt>
           <dd>{pesanan.desain ? `${kodeTampil('DSN', pesanan.desain.id)} ${pesanan.desain.nama}` : '-'}</dd>
         </dl>
+        {pesanan.desain?.foto && (
+          <GambarWatermark src={pesanan.desain.foto} alt={`Gambar desain ${pesanan.desain.nama}`} namaBengkel={penugasan.nama_bengkel} />
+        )}
         {terkunci && <p className="catatan">Penugasan sudah lolos inspeksi dan tidak bisa diubah</p>}
       </section>
 

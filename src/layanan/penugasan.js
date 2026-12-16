@@ -1,9 +1,10 @@
 // Layanan penugasan perajin: daftar, detail, pilih batch, status produksi, harga pokok
-// (FR-10 sampai FR-14). Hanya di server. Penugasan bengkel lain dianggap tidak ada.
+// (FR-10 sampai FR-14) dan ringkasan margin (FR-18). Hanya di server. Penugasan bengkel lain dianggap tidak ada.
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { bilanganBulat, rapikan, validasiHargaPokok, validasiStatusProduksi } from '@/aturan/validasi.js'
 import { cekStatusProduksi } from '@/aturan/status.js'
+import { ringkasanMargin } from '@/aturan/indikator.js'
 
 const TIDAK_DITEMUKAN = { ok: false, status: 404, pesan: 'Data tidak ditemukan', errors: {} }
 const SUDAH_LOLOS = { ok: false, status: 409, pesan: 'Penugasan sudah lolos inspeksi dan tidak bisa diubah', errors: {} }
@@ -24,6 +25,7 @@ const SERTAKAN = {
       desain: { select: { id: true, nama: true, foto: true } }
     }
   },
+  bengkel: { select: { nama: true } },
   batch: { select: { id: true, jenis_bahan: true, tanggal_terima: true, status: true } },
   inspeksi: { orderBy: { inspeksi_ke: 'asc' } }
 }
@@ -36,11 +38,13 @@ async function ambilPenugasan(pengguna, id) {
   return penugasan
 }
 
-// Data untuk bengkel pemilik: harga pokok boleh ikut, gambar desain boleh ikut (Bagian 13.2 aturan 6).
+// Data untuk bengkel pemilik: harga pokok boleh ikut, gambar desain boleh ikut karena bengkel ini
+// ditugaskan pada pesanan tersebut (Bagian 8.10 langkah 5, Bagian 13.2 aturan 6).
 function dataPenugasan(penugasan) {
   return {
     id: penugasan.id,
     pesanan_id: penugasan.pesanan_id,
+    nama_bengkel: penugasan.bengkel.nama,
     jumlah: penugasan.jumlah,
     status: penugasan.status,
     catatan: penugasan.catatan,
@@ -127,4 +131,24 @@ export async function simpanHargaPokok(pengguna, id, data) {
   const errors = validasiHargaPokok(data || {})
   if (Object.keys(errors).length > 0) return gagalValidasi(errors)
   return simpanDanTandaiAktif(penugasan, { harga_pokok_per_unit: Number(rapikan(data.harga_pokok_per_unit)) })
+}
+
+// Ringkasan margin bengkel sendiri (FR-18, Bagian 8.13).
+export async function marginBengkel(pengguna) {
+  if (!pengguna.bengkel_id) return { ok: true, data: { baris: [], rataRata: null } }
+  const semua = await prisma.penugasan.findMany({
+    where: { bengkel_id: pengguna.bengkel_id },
+    orderBy: { id: 'asc' },
+    include: { pesanan: { select: { id: true, nama_produk: true, harga_per_unit: true } } }
+  })
+  const { baris, rataRata } = ringkasanMargin(semua, semua.map((penugasan) => penugasan.pesanan))
+  const data = baris.map((isi, urutan) => ({
+    ...isi,
+    pesanan_id: semua[urutan].pesanan_id,
+    nama_produk: semua[urutan].pesanan.nama_produk,
+    jumlah: semua[urutan].jumlah,
+    harga_per_unit: semua[urutan].pesanan.harga_per_unit,
+    harga_pokok_per_unit: semua[urutan].harga_pokok_per_unit
+  }))
+  return { ok: true, data: { baris: data, rataRata } }
 }

@@ -1,8 +1,8 @@
-// Uji rumus indikator dengan data awal (Bagian 16.1). Tahap 2: kapasitas dan statistik bengkel.
-// Kasus hitungIndikatorMov dan ringkasanMargin ditambahkan di tahap berikutnya.
+// Uji rumus indikator dengan data awal (Bagian 16.1): kapasitas, statistik bengkel dan margin.
+// Kasus hitungIndikatorMov ditambahkan di Tahap 6.
 import { describe, it, expect } from 'vitest'
 import { dataAwal } from '@/lib/dataAwal.js'
-import { hitungSisaKapasitas, rentangKapasitas, statistikBengkel } from '@/aturan/indikator.js'
+import { hitungSisaKapasitas, rentangKapasitas, ringkasanMargin, statistikBengkel } from '@/aturan/indikator.js'
 
 const data = dataAwal('2026-12-16')
 const bengkel = (id) => data.bengkel.find((isi) => isi.id === id)
@@ -34,5 +34,27 @@ describe('statistikBengkel', () => {
 
   it('BKL-004 belum punya inspeksi menghasilkan null', () => {
     expect(statistikBengkel(data, 4)).toEqual({ lolosInspeksiPertama: null, batchValid: 0 })
+  })
+})
+
+describe('ringkasanMargin', () => {
+  it('BKL-001 menghasilkan 15,3', () => {
+    const milikBengkel = data.penugasan.filter((penugasan) => penugasan.bengkel_id === 1)
+    const hasil = ringkasanMargin(milikBengkel, data.pesanan)
+    expect(hasil.baris[0].margin).toBe(15.3)
+    expect(hasil.rataRata).toBe(15.3)
+  })
+
+  it('penugasan tanpa harga pokok menghasilkan margin null', () => {
+    const tanpaHarga = [{ ...data.penugasan[2], harga_pokok_per_unit: null }]
+    expect(ringkasanMargin(tanpaHarga, data.pesanan)).toEqual({
+      baris: [{ penugasan_id: 3, pendapatan: 4500000, biaya_pokok: null, margin: null }],
+      rataRata: null
+    })
+  })
+
+  it('harga pokok 3800000 pada pesanan Rp4.500.000 menghasilkan 15,6', () => {
+    const contoh = [{ id: 9, pesanan_id: 3, jumlah: 12, harga_pokok_per_unit: 3800000 }]
+    expect(ringkasanMargin(contoh, data.pesanan).baris[0].margin).toBe(15.6)
   })
 })

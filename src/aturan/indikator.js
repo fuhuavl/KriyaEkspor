@@ -1,11 +1,15 @@
-// Rumus indikator (Bagian 8.6, 8.12). Fungsi murni tanpa Prisma, dipakai browser dan server.
-// Tahap 2: kapasitas dan statistik bengkel. hitungIndikatorMov dan ringkasanMargin
-// ditambahkan di tahap berikutnya.
+// Rumus indikator (Bagian 8.6, 8.12, 8.13). Fungsi murni tanpa Prisma, dipakai browser dan server.
+// hitungIndikatorMov ditambahkan di Tahap 6.
+
+// Dibulatkan satu angka desimal.
+function satuDesimal(angka) {
+  return Math.round(angka * 10) / 10
+}
 
 // Persentase dibulatkan satu angka desimal; pembagi 0 menghasilkan null ("Belum ada data").
 function persen(pembilang, pembagi) {
   if (pembagi === 0) return null
-  return Math.round((pembilang / pembagi) * 1000) / 10
+  return satuDesimal((pembilang / pembagi) * 100)
 }
 
 // Penugasan aktif = penugasan berstatus selain Lolos inspeksi (Bagian 8.5 aturan 7).
@@ -49,4 +53,25 @@ export function statistikBengkel(data, bengkelId) {
     lolosInspeksiPertama: persen(lolosPertama, inspeksiPertama.length),
     batchValid: persen(batchValid, batchBengkel.length)
   }
+}
+
+// Ringkasan margin bengkel (Bagian 8.13, asumsi A8). daftarPesanan dipakai untuk harga per unit.
+// Penugasan tanpa harga pokok mendapat margin null ("Harga pokok belum diisi").
+export function ringkasanMargin(daftarPenugasan, daftarPesanan) {
+  const nilaiMentah = []
+  const baris = daftarPenugasan.map((penugasan) => {
+    const pesanan = daftarPesanan.find((isi) => isi.id === penugasan.pesanan_id)
+    const pendapatan = penugasan.jumlah * (pesanan ? pesanan.harga_per_unit : 0)
+    if (penugasan.harga_pokok_per_unit === null || penugasan.harga_pokok_per_unit === undefined || pendapatan === 0) {
+      return { penugasan_id: penugasan.id, pendapatan, biaya_pokok: null, margin: null }
+    }
+    const biayaPokok = penugasan.jumlah * penugasan.harga_pokok_per_unit
+    const margin = ((pendapatan - biayaPokok) / pendapatan) * 100
+    nilaiMentah.push(margin)
+    return { penugasan_id: penugasan.id, pendapatan, biaya_pokok: biayaPokok, margin: satuDesimal(margin) }
+  })
+  const rataRata = nilaiMentah.length === 0
+    ? null
+    : satuDesimal(nilaiMentah.reduce((jumlah, nilai) => jumlah + nilai, 0) / nilaiMentah.length)
+  return { baris, rataRata }
 }

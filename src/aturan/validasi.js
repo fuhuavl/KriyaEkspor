@@ -1,8 +1,13 @@
 // Fungsi validasi per form (Bagian 14). Setiap fungsi mengembalikan objek errors,
 // kosong jika semua isian valid. Dipakai di browser dan di server (API).
-// Tahap 3: login, profil, kapasitas, pesanan, batch, verifikasi, harga pokok, pemasok.
-// validasiInspeksi, validasiDesain dan validasiPengiriman ditambahkan di Tahap 4.
-import { JENIS_BAHAN, JENIS_PRODUK, LOKASI_BENGKEL, SATUAN_VOLUME, STATUS_DOKUMEN_PEMASOK } from './nilai.js'
+import {
+  BUTIR_INSPEKSI,
+  JENIS_BAHAN,
+  JENIS_PRODUK,
+  LOKASI_BENGKEL,
+  SATUAN_VOLUME,
+  STATUS_DOKUMEN_PEMASOK
+} from './nilai.js'
 import { tambahHari } from '../lib/tanggal.js'
 
 // Membuang spasi di awal dan akhir teks (Bagian 14.1 aturan 1).
@@ -162,5 +167,52 @@ export function validasiPemasok(data, daftarNamaLain = []) {
   if (panjang(data.lokasi) < 3) errors.lokasi = 'Lokasi minimal 3 karakter'
   else if (panjang(data.lokasi) > 100) errors.lokasi = 'Lokasi maksimal 100 karakter'
   if (!STATUS_DOKUMEN_PEMASOK.includes(rapikan(data.status_dokumen))) errors.status_dokumen = 'Pilih status dokumen'
+  return errors
+}
+
+// Form Inspeksi Mutu (FR-27). Setiap butir wajib true (Sesuai) atau false (Tidak sesuai).
+// Catatan dan foto wajib jika ada butir Tidak sesuai (Bagian 8.9 langkah 3).
+export function validasiInspeksi(data) {
+  const errors = {}
+  const nilaiButir = BUTIR_INSPEKSI.map((butir) => data[butir.nama])
+  if (nilaiButir.some((nilai) => typeof nilai !== 'boolean')) {
+    errors.checklist = 'Semua butir checklist wajib dipilih'
+  }
+  const adaTidakSesuai = nilaiButir.includes(false)
+  if (panjang(data.catatan) > 300) errors.catatan = 'Catatan maksimal 300 karakter'
+  else if (adaTidakSesuai && panjang(data.catatan) === 0) errors.catatan = 'Catatan wajib diisi jika ada butir tidak sesuai'
+  if (data.foto && !fotoValid(data.foto)) errors.foto = 'Foto terlalu besar atau tidak valid'
+  else if (adaTidakSesuai && !data.foto) errors.foto = 'Foto wajib diunggah jika ada butir tidak sesuai'
+  return errors
+}
+
+// Form Tambah Desain (FR-17): foto wajib.
+export function validasiDesain(data) {
+  const errors = {}
+  if (panjang(data.nama) < 3) errors.nama = 'Nama desain minimal 3 karakter'
+  else if (panjang(data.nama) > 100) errors.nama = 'Nama desain maksimal 100 karakter'
+  if (!JENIS_PRODUK.includes(rapikan(data.jenis_produk))) errors.jenis_produk = 'Pilih jenis produk'
+  if (panjang(data.deskripsi) < 10) errors.deskripsi = 'Deskripsi minimal 10 karakter'
+  else if (panjang(data.deskripsi) > 300) errors.deskripsi = 'Deskripsi maksimal 300 karakter'
+  if (!data.foto) errors.foto = 'Foto desain wajib diunggah'
+  else if (!fotoValid(data.foto)) errors.foto = 'Foto terlalu besar atau tidak valid'
+  return errors
+}
+
+// Tanggal kirim: wajib, tidak sebelum tanggal pesan, tidak setelah hari ini (Bagian 8.11 langkah 5).
+export function errorTanggalKirim(tanggalKirim, tanggalPesan, hariIni) {
+  const tanggal = String(rapikan(tanggalKirim) ?? '')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return 'Isi tanggal kirim'
+  if (tanggal < tanggalPesan) return 'Tanggal kirim tidak boleh sebelum tanggal pesan'
+  if (tanggal > hariIni) return 'Tanggal kirim tidak boleh setelah hari ini'
+  return null
+}
+
+// Form Catat Pengiriman (FR-28). Status pesanan diperiksa di cekPengiriman.
+export function validasiPengiriman(data, tanggalPesan, hariIni) {
+  const errors = {}
+  const galatTanggal = errorTanggalKirim(data.tanggal_kirim, tanggalPesan, hariIni)
+  if (galatTanggal) errors.tanggal_kirim = galatTanggal
+  if (panjang(data.keterangan_kirim) > 200) errors.keterangan_kirim = 'Keterangan maksimal 200 karakter'
   return errors
 }

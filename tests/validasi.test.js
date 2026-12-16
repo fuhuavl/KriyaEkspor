@@ -1,13 +1,16 @@
-// Uji fungsi validasi (Bagian 16.1). Tahap 3: login, profil, kapasitas, pesanan, batch,
-// verifikasi, harga pokok, pemasok. Kasus inspeksi ditambahkan di Tahap 4.
+// Uji fungsi validasi (Bagian 16.1): login, profil, kapasitas, pesanan, batch, verifikasi,
+// harga pokok, pemasok, inspeksi, desain dan pengiriman.
 import { describe, it, expect } from 'vitest'
 import {
   validasiBatch,
+  validasiDesain,
   validasiDokumen,
   validasiHargaPokok,
+  validasiInspeksi,
   validasiKapasitas,
   validasiLogin,
   validasiPemasok,
+  validasiPengiriman,
   validasiPesanan,
   validasiProfil,
   validasiVerifikasi
@@ -188,5 +191,64 @@ describe('validasiHargaPokok dan validasiPemasok', () => {
   it('data valid menghasilkan errors kosong', () => {
     expect(validasiHargaPokok({ harga_pokok_per_unit: '3800000' })).toEqual({})
     expect(validasiPemasok({ nama: 'CV Mitra Kayu', lokasi: 'Jepara', status_dokumen: 'Lengkap' }, ['Pak Darmo'])).toEqual({})
+  })
+})
+
+const FOTO = 'data:image/jpeg;base64,AAAA'
+const CHECKLIST_SESUAI = { cek_ukuran: true, cek_kadar_air: true, cek_konstruksi: true, cek_finishing: true, cek_permukaan: true }
+
+describe('validasiInspeksi', () => {
+  it('butir yang belum dipilih ditolak', () => {
+    expect(validasiInspeksi({ ...CHECKLIST_SESUAI, cek_ukuran: null }).checklist).toBe('Semua butir checklist wajib dipilih')
+  })
+
+  it('butir Tidak sesuai tanpa foto ditolak', () => {
+    const errors = validasiInspeksi({ ...CHECKLIST_SESUAI, cek_finishing: false, catatan: 'Finishing belang' })
+    expect(errors.foto).toBe('Foto wajib diunggah jika ada butir tidak sesuai')
+  })
+
+  it('butir Tidak sesuai tanpa catatan ditolak', () => {
+    const errors = validasiInspeksi({ ...CHECKLIST_SESUAI, cek_finishing: false, foto: FOTO })
+    expect(errors.catatan).toBe('Catatan wajib diisi jika ada butir tidak sesuai')
+  })
+
+  it('semua Sesuai tanpa catatan dan foto valid', () => {
+    expect(validasiInspeksi(CHECKLIST_SESUAI)).toEqual({})
+  })
+
+  it('Tidak sesuai dengan catatan dan foto valid', () => {
+    expect(validasiInspeksi({ ...CHECKLIST_SESUAI, cek_finishing: false, catatan: 'Belang', foto: FOTO })).toEqual({})
+  })
+})
+
+describe('validasiDesain', () => {
+  const DESAIN_VALID = { nama: 'Kursi Rotan Bulat', jenis_produk: 'Rotan', deskripsi: 'Kursi rotan anyam bulat', foto: FOTO }
+
+  it('desain tanpa foto ditolak', () => {
+    expect(validasiDesain({ ...DESAIN_VALID, foto: null }).foto).toBe('Foto desain wajib diunggah')
+  })
+
+  it('nama 2 karakter ditolak', () => {
+    expect(validasiDesain({ ...DESAIN_VALID, nama: 'Ku' }).nama).toBe('Nama desain minimal 3 karakter')
+  })
+
+  it('data valid menghasilkan errors kosong', () => {
+    expect(validasiDesain(DESAIN_VALID)).toEqual({})
+  })
+})
+
+describe('validasiPengiriman', () => {
+  it('tanggal kirim besok ditolak', () => {
+    const errors = validasiPengiriman({ tanggal_kirim: '2026-12-17', keterangan_kirim: '' }, '2026-11-26', HARI_INI)
+    expect(errors.tanggal_kirim).toBe('Tanggal kirim tidak boleh setelah hari ini')
+  })
+
+  it('keterangan lebih dari 200 karakter ditolak', () => {
+    const errors = validasiPengiriman({ tanggal_kirim: HARI_INI, keterangan_kirim: 'a'.repeat(201) }, '2026-11-26', HARI_INI)
+    expect(errors.keterangan_kirim).toBe('Keterangan maksimal 200 karakter')
+  })
+
+  it('data valid menghasilkan errors kosong', () => {
+    expect(validasiPengiriman({ tanggal_kirim: HARI_INI, keterangan_kirim: 'KONT-001' }, '2026-11-26', HARI_INI)).toEqual({})
   })
 })

@@ -1,0 +1,57 @@
+'use client'
+// H-19 Desain Saya: kartu desain milik bengkel dengan gambar berwatermark (FR-17).
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
+import Pesan from '@/komponen/Pesan.js'
+import KotakKosong from '@/komponen/KotakKosong.js'
+import GambarWatermark from '@/komponen/GambarWatermark.js'
+import { panggilApi } from '@/lib/api.js'
+import { kodeTampil } from '@/lib/format.js'
+import { formatTanggal } from '@/lib/tanggal.js'
+
+function IsiDesainSaya() {
+  const [daftar, setDaftar] = useState(null)
+  const [pesanError, setPesanError] = useState('')
+
+  useEffect(() => {
+    panggilApi('/api/desain').then((hasil) => {
+      if (hasil.ok) setDaftar(hasil.data)
+      else setPesanError(hasil.pesan)
+    })
+  }, [])
+
+  return (
+    <>
+      <div className="baris-atas">
+        <h1>Desain Saya</h1>
+        <Link href="/perajin/desain/baru" className="tombol tombol-utama">
+          Tambah Desain
+        </Link>
+      </div>
+      <Pesan jenis="error" teks={pesanError} />
+      {!daftar && !pesanError && <p>Memuat...</p>}
+      {daftar && daftar.length === 0 && <KotakKosong teks="Belum ada desain" />}
+      <div className="daftar-kartu">
+        {(daftar || []).map((desain) => (
+          <section key={desain.id} className="kotak">
+            <GambarWatermark src={desain.foto} alt={`Gambar desain ${desain.nama}`} namaBengkel={desain.bengkel.nama} />
+            <h2>{desain.nama}</h2>
+            <p className="catatan">
+              {kodeTampil('DSN', desain.id)} · {desain.jenis_produk} · dibuat {formatTanggal(desain.dibuat)}
+            </p>
+            <p>{desain.deskripsi}</p>
+          </section>
+        ))}
+      </div>
+    </>
+  )
+}
+
+export default function HalamanDesainSaya() {
+  return (
+    <HalamanTerlindungi role="perajin">
+      <IsiDesainSaya />
+    </HalamanTerlindungi>
+  )
+}
