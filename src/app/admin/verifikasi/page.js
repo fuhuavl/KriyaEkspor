@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 import { validasiVerifikasi } from '@/aturan/validasi.js'
 
 function KartuBatch({ batch, onSelesai }) {
+  const { offline } = useApp()
   const [isian, setIsian] = useState({ keputusan: '', catatan: '' })
   const [errors, setErrors] = useState({})
   const [sedangProses, setSedangProses] = useState(false)
@@ -91,7 +93,8 @@ function KartuBatch({ batch, onSelesai }) {
         />
         {errors.catatan && <p className="error-isian">{errors.catatan}</p>}
       </div>
-      <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+      {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+      <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
         Simpan Verifikasi
       </button>
     </form>

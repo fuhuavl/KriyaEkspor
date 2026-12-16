@@ -3,6 +3,7 @@
 // onSimpan(data) memanggil API dan mengembalikan hasil panggilApi.
 // isiDesain: isian awal dari katalog desain (desain_id, nama_produk, jenis_produk), hanya untuk Buat Pesanan.
 import { useState } from 'react'
+import { useApp } from '@/konteks/AppContext.js'
 import { validasiPesanan } from '@/aturan/validasi.js'
 import { JENIS_PRODUK } from '@/aturan/nilai.js'
 import { hariIni } from '@/lib/tanggal.js'
@@ -24,6 +25,7 @@ function Isian({ nama, label, error, children }) {
 }
 
 export default function FormPesanan({ awal, isiDesain, labelTombol, onSimpan }) {
+  const { offline } = useApp()
   const [isian, setIsian] = useState({ ...KOSONG, ...isiDesain, ...awal })
   const [errors, setErrors] = useState({})
   const [sedangProses, setSedangProses] = useState(false)
@@ -78,7 +80,8 @@ export default function FormPesanan({ awal, isiDesain, labelTombol, onSimpan }) 
       <Isian nama="tenggat" label="Tenggat kirim" error={errors.tenggat}>
         <input type="date" {...atribut('tenggat')} />
       </Isian>
-      <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+      {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+      <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
         {labelTombol}
       </button>
     </form>

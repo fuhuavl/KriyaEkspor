@@ -1,5 +1,6 @@
 'use client'
-// Menu atas, menu navigasi sesuai role, dan area isi (Bagian 10.1 dan 10.3).
+// Menu atas (status Online/Offline, Simulasi Offline, Draf), menu navigasi sesuai role,
+// dan area isi (Bagian 8.3 langkah 2, Bagian 10.1 dan 10.3).
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -37,7 +38,7 @@ function menuAktif(item, alamat) {
 }
 
 export default function Layout({ children }) {
-  const { pengguna, setPengguna } = useApp()
+  const { pengguna, setPengguna, offline, simulasiOffline, setSimulasiOffline, jumlahDraf } = useApp()
   const router = useRouter()
   const alamat = usePathname()
   const [sedangKeluar, setSedangKeluar] = useState(false)
@@ -57,6 +58,20 @@ export default function Layout({ children }) {
           <span className="info-pengguna">
             {pengguna.nama} · {NAMA_ROLE[pengguna.role]}
           </span>
+          <span className={offline ? 'label label-abu' : 'label label-hijau'}>{offline ? 'Offline' : 'Online'}</span>
+          <button
+            type="button"
+            className={simulasiOffline ? 'tombol tombol-kedua simulasi-aktif' : 'tombol tombol-kedua'}
+            aria-pressed={simulasiOffline}
+            onClick={() => setSimulasiOffline(!simulasiOffline)}
+          >
+            {simulasiOffline ? 'Matikan Simulasi Offline' : 'Simulasi Offline'}
+          </button>
+          {pengguna.role !== 'eksportir' && (
+            <Link href="/draf" className="tautan-draf">
+              Draf ({jumlahDraf})
+            </Link>
+          )}
           <button type="button" className="tombol tombol-kedua" onClick={tekanKeluar} disabled={sedangKeluar}>
             Keluar
           </button>

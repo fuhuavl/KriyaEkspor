@@ -1,11 +1,13 @@
 'use client'
-// H-17 Catat Batch: form batch dengan foto (FR-15). Tombol Simpan sebagai Draf ditambahkan di Tahap 5.
+// H-17 Catat Batch: form batch dengan foto (FR-15). Saat offline disimpan sebagai draf (FR-05).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import InputFoto from '@/komponen/InputFoto.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
+import { simpanDraf } from '@/lib/draf.js'
 import { kodeTampil } from '@/lib/format.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { validasiBatch } from '@/aturan/validasi.js'
@@ -30,6 +32,7 @@ function Isian({ nama, label, wajib = true, error, children }) {
 }
 
 function IsiCatatBatch() {
+  const { pengguna, offline, segarkanDraf } = useApp()
   const [daftarPemasok, setDaftarPemasok] = useState([])
   const [isian, setIsian] = useState(kosong)
   const [errors, setErrors] = useState({})
@@ -53,6 +56,14 @@ function IsiCatatBatch() {
     event.preventDefault()
     const errorIsian = validasiBatch(isian, hariIni())
     if (Object.keys(errorIsian).length > 0) return tampilkanErrors(errorIsian)
+    if (offline) {
+      const hasilDraf = simpanDraf(pengguna.id, 'batch', isian)
+      if (!hasilDraf.ok) return setPesan({ jenis: 'error', teks: hasilDraf.pesan })
+      setErrors({})
+      setIsian(kosong())
+      segarkanDraf()
+      return setPesan({ jenis: 'sukses', teks: 'Tersimpan sebagai draf. Kirim saat sudah online.' })
+    }
     setSedangProses(true)
     const hasil = await panggilApi('/api/batch', { metode: 'POST', data: isian })
     setSedangProses(false)
@@ -122,7 +133,7 @@ function IsiCatatBatch() {
         <p className="catatan">Tanpa foto, batch berstatus Dokumen dalam proses dan bisa dilengkapi nanti.</p>
         <div className="baris-tombol">
           <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
-            Simpan
+            {offline ? 'Simpan sebagai Draf' : 'Simpan'}
           </button>
           <Link href="/perajin/batch" className="tombol tombol-kedua">
             Kembali

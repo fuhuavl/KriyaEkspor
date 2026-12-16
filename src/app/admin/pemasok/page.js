@@ -6,6 +6,7 @@ import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import TabelGeser from '@/komponen/TabelGeser.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { validasiPemasok } from '@/aturan/validasi.js'
@@ -15,6 +16,7 @@ const URUTAN = ['nama', 'lokasi', 'status_dokumen']
 const KOSONG = { nama: '', lokasi: '', status_dokumen: '' }
 
 function IsiPemasok() {
+  const { offline } = useApp()
   const [daftar, setDaftar] = useState(null)
   const [isian, setIsian] = useState(KOSONG)
   const [errors, setErrors] = useState({})
@@ -92,6 +94,7 @@ function IsiPemasok() {
                       <select
                         aria-label={`Status dokumen ${pemasok.nama}`}
                         value={pemasok.status_dokumen}
+                        disabled={offline}
                         onChange={(event) => ubahStatus(pemasok, event.target.value)}
                       >
                         {STATUS_DOKUMEN_PEMASOK.map((status) => (
@@ -140,7 +143,8 @@ function IsiPemasok() {
           </select>
           {errors.status_dokumen && <p className="error-isian">{errors.status_dokumen}</p>}
         </div>
-        <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+        {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+        <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
           Tambah Pemasok
         </button>
       </form>

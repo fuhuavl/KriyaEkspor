@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { validasiKapasitas, validasiProfil } from '@/aturan/validasi.js'
 import { JENIS_PRODUK, LOKASI_BENGKEL } from '@/aturan/nilai.js'
@@ -42,6 +43,7 @@ function fokusPertama(urutan, errors) {
 }
 
 function IsiProfil() {
+  const { offline } = useApp()
   const [bengkel, setBengkel] = useState(null)
   const [profil, setProfil] = useState({})
   const [kapasitas, setKapasitas] = useState({})
@@ -125,7 +127,8 @@ function IsiProfil() {
             <Isian nama="deskripsi" label="Deskripsi" wajib={false} error={errorProfil.deskripsi}>
               <textarea rows={3} {...atribut('deskripsi')} />
             </Isian>
-            <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+            {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+            <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
               Simpan Profil
             </button>
           </form>
@@ -145,7 +148,8 @@ function IsiProfil() {
             <Isian nama="jumlah_pekerja" label="Jumlah pekerja (orang)" error={errorKapasitas.jumlah_pekerja}>
               <input id="jumlah_pekerja" name="jumlah_pekerja" type="number" inputMode="numeric" value={kapasitas.jumlah_pekerja ?? ''} onChange={ubahKapasitas} />
             </Isian>
-            <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+            {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+            <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
               Simpan Kapasitas
             </button>
           </form>

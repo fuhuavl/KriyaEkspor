@@ -6,11 +6,13 @@ import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import TabelGeser from '@/komponen/TabelGeser.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { cekPembagian } from '@/aturan/status.js'
 
 function IsiPembagian({ id }) {
+  const { offline } = useApp()
   const [data, setData] = useState(null)
   const [jumlah, setJumlah] = useState({})
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
@@ -47,7 +49,7 @@ function IsiPembagian({ id }) {
   const { pesanan, kandidat } = data
   const errors = cekPembagian(pesanan, kandidat, jumlah)
   const sudahDibagi = Object.values(jumlah).reduce((total, isi) => total + (Number(isi) || 0), 0)
-  const bolehSimpan = Object.keys(errors).length === 0 && !sedangProses && !selesai
+  const bolehSimpan = Object.keys(errors).length === 0 && !sedangProses && !selesai && !offline
 
   async function simpan() {
     setSedangProses(true)
@@ -126,6 +128,7 @@ function IsiPembagian({ id }) {
           </table>
         </TabelGeser>
       )}
+      {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
       <div className="baris-tombol">
         <button type="button" className="tombol tombol-utama" disabled={!bolehSimpan} onClick={simpan}>
           Simpan Pembagian

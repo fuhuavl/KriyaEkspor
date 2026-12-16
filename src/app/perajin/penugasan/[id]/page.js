@@ -1,6 +1,7 @@
 'use client'
 // H-15 Detail Penugasan: info pesanan, kotak Batch Bahan, Status Produksi, Harga Pokok,
-// gambar desain berwatermark, riwayat inspeksi (FR-11 sampai FR-14).
+// gambar desain berwatermark, riwayat inspeksi (FR-11 sampai FR-14). Saat offline, status produksi
+// disimpan sebagai draf dan kotak lain nonaktif (FR-05).
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
@@ -9,7 +10,9 @@ import LabelStatus from '@/komponen/LabelStatus.js'
 import TabelGeser from '@/komponen/TabelGeser.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
 import GambarWatermark from '@/komponen/GambarWatermark.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
+import { simpanDraf } from '@/lib/draf.js'
 import { formatRupiah, kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
 import { cekStatusProduksi } from '@/aturan/status.js'
@@ -18,13 +21,14 @@ import { STATUS_PRODUKSI } from '@/aturan/nilai.js'
 
 const BUTIR = ['cek_ukuran', 'cek_kadar_air', 'cek_konstruksi', 'cek_finishing', 'cek_permukaan']
 
-// Kotak berisi satu form kecil dengan satu tombol simpan.
-function KotakForm({ judul, labelTombol, terkunci, sedangProses, onSimpan, children }) {
+// Kotak berisi satu form kecil dengan satu tombol simpan. butuhKoneksi: nonaktif saat offline.
+function KotakForm({ judul, labelTombol, terkunci, sedangProses, butuhKoneksi, onSimpan, children }) {
   return (
     <form className="kotak" onSubmit={onSimpan} noValidate>
       <h2>{judul}</h2>
       {children}
-      <button type="submit" className="tombol tombol-utama" disabled={terkunci || sedangProses}>
+      {butuhKoneksi && <p className="pesan-offline">Butuh koneksi internet</p>}
+      <button type="submit" className="tombol tombol-utama" disabled={terkunci || sedangProses || butuhKoneksi}>
         {labelTombol}
       </button>
     </form>
@@ -36,6 +40,7 @@ function Galat({ teks }) {
 }
 
 function IsiDetail({ id }) {
+  const { pengguna, offline, segarkanDraf } = useApp()
   const [penugasan, setPenugasan] = useState(null)
   const [daftarBatch, setDaftarBatch] = useState([])
   const [isian, setIsian] = useState({})
@@ -103,6 +108,12 @@ function IsiDetail({ id }) {
     const masalah = cekStatusProduksi(penugasan, isian.status)
     const errorIsian = masalah ? { status: masalah.pesan } : validasiStatusProduksi(isian)
     const data = { status: isian.status, catatan: isian.catatan }
+    if (offline && Object.keys(errorIsian).length === 0) {
+      setErrors({})
+      const hasilDraf = simpanDraf(pengguna.id, 'status_produksi', { penugasan_id: penugasan.id, ...data })
+      if (hasilDraf.ok) segarkanDraf()
+      return setPesan(hasilDraf.ok ? { jenis: 'sukses', teks: 'Tersimpan sebagai draf. Kirim saat sudah online.' } : { jenis: 'error', teks: hasilDraf.pesan })
+    }
     kirim(`/api/penugasan/${id}/status`, data, errorIsian, `Status produksi menjadi ${isian.status}`)
   }
 
@@ -141,7 +152,7 @@ function IsiDetail({ id }) {
         {terkunci && <p className="catatan">Penugasan sudah lolos inspeksi dan tidak bisa diubah</p>}
       </section>
 
-      <KotakForm judul="Batch Bahan" labelTombol="Simpan Batch" terkunci={terkunci} sedangProses={sedangProses} onSimpan={simpanBatch}>
+      <KotakForm judul="Batch Bahan" labelTombol="Simpan Batch" terkunci={terkunci} sedangProses={sedangProses} butuhKoneksi={offline} onSimpan={simpanBatch}>
         <div className="isian">
           <label htmlFor="batch_id">Batch yang dipakai</label>
           <select id="batch_id" name="batch_id" value={isian.batch_id} onChange={ubah} disabled={terkunci}>
@@ -156,7 +167,7 @@ function IsiDetail({ id }) {
         </div>
       </KotakForm>
 
-      <KotakForm judul="Status Produksi" labelTombol="Simpan Status" terkunci={terkunci} sedangProses={sedangProses} onSimpan={simpanStatus}>
+      <KotakForm judul="Status Produksi" labelTombol={offline ? 'Simpan sebagai Draf' : 'Simpan Status'} terkunci={terkunci} sedangProses={sedangProses} onSimpan={simpanStatus}>
         <div className="isian">
           <label htmlFor="status">Status produksi</label>
           <select id="status" name="status" value={isian.status} onChange={ubah} disabled={terkunci}>
@@ -176,7 +187,7 @@ function IsiDetail({ id }) {
         </div>
       </KotakForm>
 
-      <KotakForm judul="Harga Pokok" labelTombol="Simpan Harga Pokok" sedangProses={sedangProses} onSimpan={simpanHarga}>
+      <KotakForm judul="Harga Pokok" labelTombol="Simpan Harga Pokok" sedangProses={sedangProses} butuhKoneksi={offline} onSimpan={simpanHarga}>
         <p className="catatan">Harga dari eksportir: {formatRupiah(pesanan.harga_per_unit)} per unit</p>
         <div className="isian">
           <label htmlFor="harga_pokok_per_unit">Harga pokok per unit (Rp)</label>

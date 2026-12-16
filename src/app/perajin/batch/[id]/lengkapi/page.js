@@ -6,6 +6,7 @@ import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import LabelStatus from '@/komponen/LabelStatus.js'
 import InputFoto from '@/komponen/InputFoto.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal } from '@/lib/tanggal.js'
@@ -14,6 +15,7 @@ import { validasiDokumen } from '@/aturan/validasi.js'
 const PERLU_DILENGKAPI = ['Dokumen dalam proses', 'Tidak valid']
 
 function IsiLengkapi({ id }) {
+  const { offline } = useApp()
   const [batch, setBatch] = useState(null)
   const [isian, setIsian] = useState({ no_dokumen: '', foto_dokumen: null })
   const [errors, setErrors] = useState({})
@@ -108,7 +110,8 @@ function IsiLengkapi({ id }) {
             onChange={(foto) => setIsian({ ...isian, foto_dokumen: foto })}
             error={errors.foto_dokumen}
           />
-          <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+          {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+          <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
             Simpan Dokumen
           </button>
         </form>

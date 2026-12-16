@@ -5,6 +5,7 @@ import { useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import InputFoto from '@/komponen/InputFoto.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { validasiDesain } from '@/aturan/validasi.js'
@@ -26,6 +27,7 @@ function Isian({ nama, label, error, children }) {
 }
 
 function IsiTambahDesain() {
+  const { offline } = useApp()
   const [isian, setIsian] = useState(KOSONG)
   const [errors, setErrors] = useState({})
   const [pesan, setPesan] = useState({ jenis: '', teks: '' })
@@ -79,8 +81,9 @@ function IsiTambahDesain() {
         </Isian>
         <InputFoto id="foto" label="Foto desain" wajib nilai={isian.foto} onChange={(foto) => setIsian({ ...isian, foto })} error={errors.foto} />
         <p className="catatan">Gambar desain hanya terlihat oleh bengkel Anda dan bengkel yang ditugaskan.</p>
+        {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
         <div className="baris-tombol">
-          <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
+          <button type="submit" className="tombol tombol-utama" disabled={sedangProses || offline}>
             Simpan Desain
           </button>
           <Link href="/perajin/desain" className="tombol tombol-kedua">

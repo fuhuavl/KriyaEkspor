@@ -1,13 +1,15 @@
 'use client'
 // H-09 Form Inspeksi: checklist lima butir, catatan, foto, hasil otomatis (FR-27).
-// Tombol Simpan sebagai Draf saat offline ditambahkan di Tahap 5.
+// Saat offline, inspeksi disimpan sebagai draf (FR-05).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'
 import LabelStatus from '@/komponen/LabelStatus.js'
 import InputFoto from '@/komponen/InputFoto.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
+import { simpanDraf } from '@/lib/draf.js'
 import { kodeTampil } from '@/lib/format.js'
 import { validasiInspeksi } from '@/aturan/validasi.js'
 import { hasilChecklist } from '@/aturan/status.js'
@@ -24,6 +26,7 @@ function TombolKembali() {
 }
 
 function IsiFormInspeksi({ penugasanId }) {
+  const { pengguna, offline, segarkanDraf } = useApp()
   const [penugasan, setPenugasan] = useState(null)
   const [sudahDimuat, setSudahDimuat] = useState(false)
   const [isian, setIsian] = useState(KOSONG)
@@ -68,6 +71,13 @@ function IsiFormInspeksi({ penugasanId }) {
     if (Object.keys(errorIsian).length > 0) {
       const pertama = errorIsian.checklist ? `${BUTIR_INSPEKSI[0].nama}_sesuai` : errorIsian.catatan ? 'catatan' : 'foto'
       return document.getElementById(pertama)?.focus()
+    }
+    if (offline) {
+      const hasilDraf = simpanDraf(pengguna.id, 'inspeksi', { ...isian, penugasan_id: penugasan.id })
+      if (!hasilDraf.ok) return setPesan({ jenis: 'error', teks: hasilDraf.pesan })
+      setIsian(KOSONG)
+      segarkanDraf()
+      return setPesan({ jenis: 'sukses', teks: 'Tersimpan sebagai draf. Kirim saat sudah online.' })
     }
     setSedangProses(true)
     const hasil = await panggilApi('/api/inspeksi', { metode: 'POST', data: { ...isian, penugasan_id: penugasan.id } })
@@ -140,7 +150,7 @@ function IsiFormInspeksi({ penugasanId }) {
         </p>
         <div className="baris-tombol">
           <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
-            Simpan Inspeksi
+            {offline ? 'Simpan sebagai Draf' : 'Simpan Inspeksi'}
           </button>
           <TombolKembali />
         </div>

@@ -6,6 +6,7 @@ import Pesan from '@/komponen/Pesan.js'
 import LabelStatus from '@/komponen/LabelStatus.js'
 import KotakKosong from '@/komponen/KotakKosong.js'
 import TabelProgres from '@/komponen/TabelProgres.js'
+import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { kodeTampil } from '@/lib/format.js'
 import { formatTanggal, hariIni } from '@/lib/tanggal.js'
@@ -13,6 +14,7 @@ import { cekPengiriman } from '@/aturan/status.js'
 import { validasiPengiriman } from '@/aturan/validasi.js'
 
 function KartuPesanan({ pesanan, onSelesai }) {
+  const { offline } = useApp()
   const [isian, setIsian] = useState({ tanggal_kirim: hariIni(), keterangan_kirim: '' })
   const [errors, setErrors] = useState({})
   const [sedangProses, setSedangProses] = useState(false)
@@ -81,7 +83,8 @@ function KartuPesanan({ pesanan, onSelesai }) {
           {errors.keterangan_kirim && <p className="error-isian">{errors.keterangan_kirim}</p>}
         </div>
         {!siap && <p className="catatan">Belum semua bengkel lolos inspeksi</p>}
-        <button type="submit" className="tombol tombol-utama" disabled={!siap || sedangProses}>
+        {offline && <p className="pesan-offline">Butuh koneksi internet</p>}
+        <button type="submit" className="tombol tombol-utama" disabled={!siap || sedangProses || offline}>
           Catat Pengiriman
         </button>
       </form>
