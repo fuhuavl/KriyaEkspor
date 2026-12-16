@@ -1,20 +1,8 @@
 // Uji fungsi validasi (Bagian 16.1): login, profil, kapasitas, pesanan, batch, verifikasi,
 // harga pokok, pemasok, inspeksi, desain dan pengiriman.
 import { describe, it, expect } from 'vitest'
-import {
-  validasiBatch,
-  validasiDesain,
-  validasiDokumen,
-  validasiHargaPokok,
-  validasiInspeksi,
-  validasiKapasitas,
-  validasiLogin,
-  validasiPemasok,
-  validasiPengiriman,
-  validasiPesanan,
-  validasiProfil,
-  validasiVerifikasi
-} from '@/aturan/validasi.js'
+import { validasiBatch, validasiDesain, validasiDokumen, validasiHargaPokok, validasiInspeksi, validasiKapasitas } from '@/aturan/validasi.js'
+import { validasiLogin, validasiPemasok, validasiPengiriman, validasiPesanan, validasiProfil, validasiVerifikasi } from '@/aturan/validasi.js'
 
 const HARI_INI = '2026-12-16'
 
