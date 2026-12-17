@@ -1,5 +1,8 @@
 // Data awal untuk demo (Bagian 11.6). Semua tanggal dihitung dari hari ini (H).
 // Hanya di server. Impor relatif dengan ekstensi karena dipakai prisma/seed.js.
+// Terhubung dengan:
+//  - Memakai: lib/tanggal.js, lib/sesi.js
+//  - Dipakai oleh: prisma/seed.js, layanan/reset.js, tests/indikator.test.js
 import { tambahHari } from './tanggal.js'
 import { hashPassword } from './sesi.js'
 

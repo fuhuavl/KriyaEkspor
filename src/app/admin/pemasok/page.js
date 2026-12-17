@@ -1,6 +1,11 @@
 'use client'
 // H-11 Pemasok: tabel pemasok, form tambah, pilihan ubah status dokumen (FR-29).
 // Tidak ada tombol hapus agar riwayat permintaan bahan tetap utuh.
+// Terhubung dengan:
+//  - Alamat halaman: /admin/pemasok
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, TabelGeser.js, KotakKosong.js
+//  - API yang dipanggil (src/app/api/): /api/pemasok, /api/pemasok/[id]
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/format.js, aturan/validasi.js, aturan/nilai.js
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'

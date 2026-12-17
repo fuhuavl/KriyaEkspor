@@ -1,4 +1,6 @@
 // Uji fungsi validasi (Bagian 16.1): login, profil, pesanan, pemasok, inspeksi dan desain.
+// Terhubung dengan:
+//  - Menguji: aturan/validasi.js
 import { describe, it, expect } from 'vitest'
 import { validasiDesain, validasiInspeksi, validasiLogin, validasiPemasok, validasiPesanan, validasiProfil } from '@/aturan/validasi.js'
 

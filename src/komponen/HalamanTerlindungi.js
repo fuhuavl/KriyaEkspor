@@ -1,5 +1,11 @@
 'use client'
 // Memeriksa sesi dan role lewat /api/auth/saya sebelum menampilkan halaman (FR-03, Bagian 14.4).
+// Terhubung dengan:
+//  - Memakai: konteks/AppContext.js, lib/api.js, aturan/nilai.js, komponen/Layout.js,
+//      komponen/Pesan.js
+//  - API yang dipanggil: /api/auth/saya
+//  - Dipakai oleh: app/admin/ (7 file), app/draf/ (1 file), app/eksportir/ (6 file), app/perajin/
+//      (6 file)
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useApp } from '@/konteks/AppContext.js'

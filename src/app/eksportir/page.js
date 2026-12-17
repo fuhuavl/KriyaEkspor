@@ -1,5 +1,11 @@
 'use client'
 // H-22 Pesanan Saya: tabel pesanan milik eksportir dengan status (FR-21).
+// Terhubung dengan:
+//  - Alamat halaman: /eksportir
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, TabelGeser.js,
+//      KotakKosong.js
+//  - API yang dipanggil (src/app/api/): /api/pesanan
+//  - Memakai: lib/api.js, lib/format.js, lib/tanggal.js, aturan/nilai.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

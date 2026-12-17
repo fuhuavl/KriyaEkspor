@@ -1,4 +1,7 @@
 // Layanan Dashboard MOV (FR-30) dan Unduh Data JSON (FR-31). Hanya di server.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/dashboard/route.js, app/api/unduh/route.js
+//  - Memakai: lib/prisma.js, lib/tanggal.js, aturan/indikator.js
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { hitungIndikatorMov } from '@/aturan/indikator.js'

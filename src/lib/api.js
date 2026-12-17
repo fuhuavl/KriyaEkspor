@@ -1,5 +1,8 @@
 // panggilApi: satu-satunya cara halaman mengambil dan mengirim data (Bagian 13.2). Di browser.
 // Selalu mengembalikan { ok, data, pesan, errors, status } tanpa melempar error.
+// Terhubung dengan:
+//  - Dipakai oleh: app/admin/ (7 file), app/draf/ (1 file), app/eksportir/ (6 file), app/login/ (1
+//      file), app/ (1 file), app/perajin/ (6 file), komponen/ (2 file)
 
 // Memanggil API server lewat fetch dan selalu mengembalikan objek hasil (tidak pernah melempar error).
 // Jika koneksi gagal, status 0 dan pesan "Tidak bisa terhubung ke server".

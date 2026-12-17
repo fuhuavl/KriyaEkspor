@@ -1,5 +1,7 @@
 // kompresFoto: memperkecil foto di browser sebelum dikirim (Bagian 14.3, asumsi A16).
 // Lebar maksimal 800 px, JPEG kualitas 0,6, hasil berupa data URL. Di browser.
+// Terhubung dengan:
+//  - Dipakai oleh: komponen/InputFoto.js
 
 const JENIS_BOLEH = ['image/jpeg', 'image/png', 'image/webp']
 const UKURAN_MAKS = 10 * 1024 * 1024

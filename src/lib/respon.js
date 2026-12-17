@@ -1,5 +1,8 @@
 // Format jawaban API: { ok: true, data } atau { ok: false, pesan, errors } (Bagian 13.2).
 // Hanya di server.
+// Terhubung dengan:
+//  - Memakai: lib/sesi.js
+//  - Dipakai oleh: app/api/ (22 file)
 import { NextResponse } from 'next/server'
 import { hapusCookieSesi } from './sesi.js'
 

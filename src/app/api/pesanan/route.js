@@ -1,6 +1,12 @@
 // GET /api/pesanan — daftar pesanan dengan status dihitung, filter ?status= (FR-21, FR-24).
 //   Admin melihat semua, eksportir hanya miliknya.
 // POST /api/pesanan — buat pesanan (FR-19). Eksportir.
+// Terhubung dengan:
+//  - Alamat API: /api/pesanan
+//  - Logika dan database ada di: layanan/pesanan.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/admin/pesanan/page.js, app/eksportir/page.js,
+//      app/eksportir/pesanan/baru/page.js
 import { buatPesanan, daftarPesanan } from '@/layanan/pesanan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

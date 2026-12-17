@@ -1,4 +1,9 @@
 // GET /api/penugasan — penugasan bengkel sendiri (FR-10). Perajin.
+// Terhubung dengan:
+//  - Alamat API: /api/penugasan
+//  - Logika dan database ada di: layanan/penugasan.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/perajin/page.js, app/perajin/penugasan/page.js
 import { daftarPenugasan } from '@/layanan/penugasan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

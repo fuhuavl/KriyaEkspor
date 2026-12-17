@@ -1,4 +1,9 @@
 // GET /api/unduh — berkas JSON semua tabel tanpa password_hash dan token_sesi (FR-31). Admin.
+// Terhubung dengan:
+//  - Alamat API: /api/unduh
+//  - Logika dan database ada di: layanan/dashboard.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/admin/page.js
 import { NextResponse } from 'next/server'
 import { dataUnduh } from '@/layanan/dashboard.js'
 import { gagal, galatServer } from '@/lib/respon.js'

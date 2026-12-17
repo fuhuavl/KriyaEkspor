@@ -1,4 +1,9 @@
 // GET /api/bengkel — direktori bengkel tanpa angka kapasitas dan harga pokok (FR-22). Eksportir.
+// Terhubung dengan:
+//  - Alamat API: /api/bengkel
+//  - Logika dan database ada di: layanan/bengkel.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/eksportir/bengkel/page.js, app/eksportir/pesanan/baru/page.js
 import { daftarDirektori } from '@/layanan/bengkel.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

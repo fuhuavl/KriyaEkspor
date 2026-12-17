@@ -1,5 +1,9 @@
 // Layanan permintaan bahan: admin melihat permintaan dari perajin dan meneruskannya ke pemasok
 // yang sesuai. Pemasok bukan pengguna aplikasi; admin hanya mencatat ke pemasok mana diteruskan. Hanya di server.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/permintaan-bahan/[id]/route.js,
+//      app/api/permintaan-bahan/route.js
+//  - Memakai: lib/prisma.js, aturan/validasi.js
 import { prisma } from '@/lib/prisma.js'
 import { bilanganBulat, rapikan } from '@/aturan/validasi.js'
 

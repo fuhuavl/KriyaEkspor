@@ -1,5 +1,10 @@
 // PUT /api/penugasan/[id]/aksi — aksi perajin pada pesanan masuk: terima, tolak, minta_bahan,
 // bahan_diterima, selesai, kirim. Juga dipakai draf offline. Perajin pemilik.
+// Terhubung dengan:
+//  - Alamat API: /api/penugasan/[id]/aksi
+//  - Logika dan database ada di: layanan/penugasan.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/perajin/penugasan/[id]/page.js, lib/draf.js
 import { aksiPenugasan } from '@/layanan/penugasan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

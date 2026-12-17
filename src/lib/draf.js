@@ -1,5 +1,9 @@
 // Draf offline di localStorage browser (Bagian 8.3 dan 11.4, kunci kriyaekspor_draf). Di browser.
 // Setiap draf: { id, pengguna_id, jenis, data, dibuat, pesan_gagal }.
+// Terhubung dengan:
+//  - API yang dipanggil: /api/inspeksi, /api/penugasan/[id]/aksi
+//  - Dipakai oleh: app/admin/ (1 file), app/draf/ (1 file), app/login/ (1 file), app/perajin/ (1
+//      file), konteks/ (1 file), tests/ (1 file)
 
 export const KUNCI_DRAF = 'kriyaekspor_draf'
 

@@ -1,5 +1,11 @@
 'use client'
 // H-05 Detail Pesanan admin: data pesanan dan progres di bengkel (FR-21, FR-24). Admin hanya memantau.
+// Terhubung dengan:
+//  - Alamat halaman: /admin/pesanan/[id]
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, KotakProgres.js,
+//      FotoTampil.js
+//  - API yang dipanggil (src/app/api/): /api/pesanan/[id]
+//  - Memakai: lib/api.js, lib/format.js, lib/tanggal.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

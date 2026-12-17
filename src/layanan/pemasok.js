@@ -1,5 +1,8 @@
 // Layanan pemasok: daftar, tambah, ubah status dokumen (FR-29). Hanya di server.
 // Pemasok tidak dapat dihapus agar riwayat permintaan bahan tetap utuh.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/pemasok/[id]/route.js, app/api/pemasok/route.js
+//  - Memakai: lib/prisma.js, aturan/validasi.js, aturan/nilai.js
 import { prisma } from '@/lib/prisma.js'
 import { rapikan, validasiPemasok } from '@/aturan/validasi.js'
 import { STATUS_DOKUMEN_PEMASOK } from '@/aturan/nilai.js'

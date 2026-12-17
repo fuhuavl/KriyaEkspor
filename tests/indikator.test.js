@@ -1,4 +1,6 @@
 // Uji rumus indikator dengan data awal (Bagian 16.1): lolos inspeksi per bengkel dan empat indikator MOV.
+// Terhubung dengan:
+//  - Menguji: lib/dataAwal.js, aturan/indikator.js
 import { describe, it, expect } from 'vitest'
 import { dataAwal } from '@/lib/dataAwal.js'
 import { hitungIndikatorMov, lolosPertamaBengkel, penugasanAktif } from '@/aturan/indikator.js'

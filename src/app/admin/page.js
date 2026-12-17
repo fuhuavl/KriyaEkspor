@@ -1,5 +1,10 @@
 'use client'
 // H-03 Dashboard MOV: empat grafik indikator dan tombol Unduh Data JSON (FR-30, FR-31).
+// Terhubung dengan:
+//  - Alamat halaman: /admin
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, GrafikMov.js
+//  - API yang dipanggil (src/app/api/): /api/dashboard, /api/unduh
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/tanggal.js
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'

@@ -1,5 +1,7 @@
 // Uji aturan status (Bagian 16.1): statusPesanan, bisaDiubahEksportir, cekAksi (aksi perajin),
 // hasilChecklist dan cekInspeksi.
+// Terhubung dengan:
+//  - Menguji: aturan/status.js
 import { describe, it, expect } from 'vitest'
 import { bisaDiubahEksportir, cekAksi, cekBarangDiterima, cekDaftarBahan, cekInspeksi, cekPutusanHarga, hasilChecklist, statusPesanan, statusSetelahAccHarga } from '@/aturan/status.js'
 

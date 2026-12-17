@@ -1,4 +1,9 @@
 // GET /api/dashboard — enam indikator MOV (FR-30). Admin.
+// Terhubung dengan:
+//  - Alamat API: /api/dashboard
+//  - Logika dan database ada di: layanan/dashboard.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/admin/page.js
 import { dataDashboard } from '@/layanan/dashboard.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

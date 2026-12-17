@@ -1,4 +1,9 @@
-/* Seluruh tampilan KriyaEkspor (Bagian 10). Font bawaan sistem, tanpa font atau ikon online. */
+/* Seluruh tampilan KriyaEkspor (Bagian 10). Font bawaan sistem, tanpa font atau ikon online.
+  Terhubung dengan:
+   - Dimuat oleh: app/layout.js, sehingga berlaku di semua halaman
+   - Kelas dipakai oleh: komponen/Layout.js (sidebar), komponen/*.js, dan semua halaman di app/
+   - Gambar latar: public/contoh/*-ringan.jpg (salinan ringan foto di public/contoh/)
+*/
 
 :root {
   --oranye: #a85a16;        /* aksen utama: tombol, tautan, menu aktif */

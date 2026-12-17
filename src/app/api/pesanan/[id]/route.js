@@ -1,5 +1,11 @@
 // GET /api/pesanan/[id] — detail pesanan dan progres per bengkel (FR-21). Admin, eksportir pemilik.
 // PUT /api/pesanan/[id] — ubah pesanan selama Menunggu konfirmasi perajin (FR-20). Eksportir pemilik.
+// Terhubung dengan:
+//  - Alamat API: /api/pesanan/[id]
+//  - Logika dan database ada di: layanan/pesanan.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/admin/pesanan/[id]/page.js, app/eksportir/pesanan/[id]/page.js,
+//      app/eksportir/pesanan/[id]/ubah/page.js
 import { detailPesanan, ubahPesanan } from '@/layanan/pesanan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

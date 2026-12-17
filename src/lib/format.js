@@ -1,4 +1,7 @@
 // Fungsi bantu format untuk tampilan (Bagian 10.6 dan 11.3).
+// Terhubung dengan:
+//  - Dipakai oleh: app/admin/ (6 file), app/draf/ (1 file), app/eksportir/ (6 file), app/perajin/
+//      (5 file), komponen/ (2 file)
 
 // 1250000 menjadi "Rp1.250.000".
 export function formatRupiah(angka) {

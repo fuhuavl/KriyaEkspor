@@ -1,5 +1,8 @@
 // Layanan desain (FR-17, FR-23). Hanya di server.
 // Perajin melihat desain miliknya; eksportir melihat semua desain. Keduanya lengkap dengan foto.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/desain/route.js
+//  - Memakai: lib/prisma.js, lib/tanggal.js, aturan/validasi.js
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { rapikan, validasiDesain } from '@/aturan/validasi.js'

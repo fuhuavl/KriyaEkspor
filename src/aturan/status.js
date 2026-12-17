@@ -1,6 +1,10 @@
 // Aturan status (Bagian 8). Fungsi murni tanpa Prisma, dipakai browser dan server.
 // Alur: eksportir memesan langsung ke satu bengkel; perajin menerima, menolak atau meminta bahan;
 // perajin menandai selesai dengan foto hasil; admin menginspeksi; perajin menandai sudah dikirim.
+// Terhubung dengan:
+//  - Memakai: aturan/nilai.js, aturan/validasi.js
+//  - Dipakai oleh: app/admin/ (1 file), app/draf/ (1 file), app/perajin/ (1 file), layanan/ (3
+//      file), tests/ (1 file)
 import { BUTIR_INSPEKSI, JENIS_BAHAN, SATUAN_VOLUME } from './nilai.js'
 import { bilanganBulat, fotoValid, rapikan, validasiInspeksi } from './validasi.js'
 

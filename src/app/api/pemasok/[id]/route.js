@@ -1,4 +1,9 @@
 // PUT /api/pemasok/[id] — ubah status dokumen pemasok (FR-29). Admin.
+// Terhubung dengan:
+//  - Alamat API: /api/pemasok/[id]
+//  - Logika dan database ada di: layanan/pemasok.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/admin/pemasok/page.js
 import { ubahStatusPemasok } from '@/layanan/pemasok.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

@@ -1,4 +1,9 @@
 // GET /api/penugasan/[id] — detail, gambar desain, riwayat inspeksi, harga pokok (FR-11). Perajin pemilik.
+// Terhubung dengan:
+//  - Alamat API: /api/penugasan/[id]
+//  - Logika dan database ada di: layanan/penugasan.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/perajin/penugasan/[id]/page.js
 import { detailPenugasan } from '@/layanan/penugasan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

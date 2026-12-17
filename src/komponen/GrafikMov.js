@@ -1,5 +1,8 @@
 // Grafik batang satu indikator MOV: nilai awal (baseline), nilai sekarang dan target.
 // Dibuat dengan CSS biasa agar bisa dipakai tanpa internet (tanpa pustaka grafik).
+// Terhubung dengan:
+//  - Memakai: lib/format.js
+//  - Dipakai oleh: app/admin/page.js
 import { formatPersen } from '@/lib/format.js'
 
 // Persentase "50,0%"; hari "35,0 hari"; null "Belum ada data".

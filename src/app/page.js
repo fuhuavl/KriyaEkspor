@@ -1,5 +1,9 @@
 'use client'
 // Alamat "/": arahkan ke beranda role jika sudah masuk, selain itu ke /login.
+// Terhubung dengan:
+//  - Alamat halaman: /
+//  - API yang dipanggil (src/app/api/): /api/auth/saya
+//  - Memakai: lib/api.js, aturan/nilai.js
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { panggilApi } from '@/lib/api.js'

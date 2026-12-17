@@ -1,4 +1,8 @@
 // Fungsi bantu tanggal. Tanggal selalu berupa teks "YYYY-MM-DD" (asumsi A21).
+// Terhubung dengan:
+//  - Dipakai oleh: prisma/ (1 file), app/admin/ (4 file), app/draf/ (1 file), app/eksportir/ (2
+//      file), app/perajin/ (3 file), aturan/ (2 file), komponen/ (1 file), layanan/ (7 file), lib/
+//      (1 file)
 
 const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 

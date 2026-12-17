@@ -1,6 +1,12 @@
 'use client'
 // Permintaan Bahan: admin melihat permintaan dari perajin dan meneruskannya ke pemasok yang sesuai.
 // Pemasok bukan pengguna aplikasi; admin menghubungi pemasok di luar aplikasi lalu mencatatnya di sini.
+// Terhubung dengan:
+//  - Alamat halaman: /admin/permintaan
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, KotakKosong.js
+//  - API yang dipanggil (src/app/api/): /api/pemasok, /api/permintaan-bahan,
+//      /api/permintaan-bahan/[id]
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/format.js, lib/tanggal.js
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

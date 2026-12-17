@@ -1,4 +1,9 @@
 // POST /api/auth/keluar — logout, menghapus token dan cookie (FR-02). Semua role.
+// Terhubung dengan:
+//  - Alamat API: /api/auth/keluar
+//  - Logika dan database ada di: layanan/auth.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: komponen/Layout.js
 import { keluar } from '@/layanan/auth.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { hapusCookieSesi, wajibMasuk } from '@/lib/sesi.js'

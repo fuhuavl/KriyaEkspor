@@ -1,5 +1,11 @@
 'use client'
 // H-14 Pesanan Masuk: menunggu konfirmasi, sedang berjalan, serta selesai dan ditolak (FR-10).
+// Terhubung dengan:
+//  - Alamat halaman: /perajin/penugasan
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, TabelGeser.js,
+//      KotakKosong.js
+//  - API yang dipanggil (src/app/api/): /api/penugasan
+//  - Memakai: lib/api.js, lib/format.js, lib/tanggal.js, aturan/indikator.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

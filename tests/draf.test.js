@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Uji draf offline di localStorage (Bagian 16.1).
+// Terhubung dengan:
+//  - Menguji: lib/draf.js
 import { beforeEach, describe, it, expect } from 'vitest'
 import { catatGagal, daftarDraf, hapusDraf, hapusSemuaDraf, KUNCI_DRAF, simpanDraf, tujuanDraf } from '@/lib/draf.js'
 

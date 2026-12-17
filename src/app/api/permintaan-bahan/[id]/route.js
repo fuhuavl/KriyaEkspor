@@ -1,4 +1,9 @@
 // PUT /api/permintaan-bahan/[id] — teruskan permintaan ke pemasok, data { pemasok_id, catatan }. Admin.
+// Terhubung dengan:
+//  - Alamat API: /api/permintaan-bahan/[id]
+//  - Logika dan database ada di: layanan/permintaan.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/admin/permintaan/page.js
 import { teruskanPermintaan } from '@/layanan/permintaan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

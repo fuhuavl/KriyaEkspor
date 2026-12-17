@@ -1,5 +1,8 @@
 // Layanan login dan logout (FR-01, FR-02). Hanya di server, memakai Prisma.
 // Mengembalikan { ok: true, data } atau { ok: false, status, pesan, errors }.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/auth/keluar/route.js, app/api/auth/masuk/route.js
+//  - Memakai: lib/prisma.js, lib/sesi.js, aturan/validasi.js
 import { prisma } from '@/lib/prisma.js'
 import { buatToken, cocokPassword, dataPengguna } from '@/lib/sesi.js'
 import { validasiLogin, rapikan } from '@/aturan/validasi.js'

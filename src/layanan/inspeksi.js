@@ -1,5 +1,8 @@
 // Layanan inspeksi mutu (FR-27): daftar penugasan Selesai produksi dan simpan inspeksi.
 // Hanya di server. Harga pokok tidak pernah ikut dikirim ke admin.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/inspeksi/route.js
+//  - Memakai: lib/prisma.js, lib/tanggal.js, aturan/validasi.js, aturan/status.js, aturan/nilai.js
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { rapikan } from '@/aturan/validasi.js'

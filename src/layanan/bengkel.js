@@ -1,5 +1,9 @@
 // Layanan bengkel: profil (FR-08), buka/tutup order (FR-09) dan direktori (FR-22). Hanya di server.
 // Mengembalikan { ok: true, data } atau { ok: false, status, pesan, errors }.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/bengkel/route.js,
+//      app/api/bengkel/saya/order/route.js, app/api/bengkel/saya/route.js
+//  - Memakai: lib/prisma.js, lib/tanggal.js, aturan/validasi.js, aturan/indikator.js
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { rapikan, validasiProfil } from '@/aturan/validasi.js'

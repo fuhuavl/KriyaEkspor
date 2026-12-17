@@ -1,5 +1,10 @@
 'use client'
 // H-13 Profil Bengkel: tombol Open/Close order (FR-09) dan form profil (FR-08).
+// Terhubung dengan:
+//  - Alamat halaman: /perajin/profil
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js
+//  - API yang dipanggil (src/app/api/): /api/bengkel/saya, /api/bengkel/saya/order
+//  - Memakai: konteks/AppContext.js, lib/api.js, aturan/validasi.js, aturan/nilai.js, lib/format.js
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'

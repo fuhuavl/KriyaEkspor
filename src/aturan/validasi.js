@@ -1,5 +1,9 @@
 // Fungsi validasi per form (Bagian 14). Setiap fungsi mengembalikan objek errors,
 // kosong jika semua isian valid. Dipakai di browser dan di server (API).
+// Terhubung dengan:
+//  - Memakai: aturan/nilai.js, lib/tanggal.js
+//  - Dipakai oleh: app/admin/ (2 file), app/login/ (1 file), app/perajin/ (2 file), aturan/ (1
+//      file), komponen/ (1 file), layanan/ (8 file), tests/ (1 file)
 import { BUTIR_INSPEKSI, JENIS_PRODUK, LOKASI_BENGKEL, STATUS_DOKUMEN_PEMASOK } from './nilai.js'
 import { tambahHari } from '../lib/tanggal.js'
 

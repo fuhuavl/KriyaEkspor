@@ -1,5 +1,11 @@
 'use client'
 // H-04 Daftar Pesanan admin: filter status dan tabel semua pesanan (FR-24).
+// Terhubung dengan:
+//  - Alamat halaman: /admin/pesanan
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, TabelGeser.js,
+//      KotakKosong.js
+//  - API yang dipanggil (src/app/api/): /api/pesanan
+//  - Memakai: lib/api.js, lib/format.js, lib/tanggal.js, aturan/nilai.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

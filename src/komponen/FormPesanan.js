@@ -3,6 +3,9 @@
 // Jenis produk mengikuti desain atau bengkel tujuan, dan harga tidak diisi eksportir:
 // harga diambil dari desain katalog, atau diisi perajin saat menerima pesanan custom.
 // onSimpan(data) memanggil API dan mengembalikan hasil panggilApi.
+// Terhubung dengan:
+//  - Memakai: konteks/AppContext.js, komponen/InputFoto.js, aturan/validasi.js, lib/tanggal.js
+//  - Dipakai oleh: app/eksportir/pesanan/[id]/ubah/page.js, app/eksportir/pesanan/baru/page.js
 import { useState } from 'react'
 import { useApp } from '@/konteks/AppContext.js'
 import InputFoto from '@/komponen/InputFoto.js'

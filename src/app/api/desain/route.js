@@ -1,5 +1,10 @@
 // GET /api/desain — perajin: desain miliknya dengan gambar; eksportir: katalog dengan gambar (FR-17, FR-23).
 // POST /api/desain — tambah desain (FR-17). Perajin.
+// Terhubung dengan:
+//  - Alamat API: /api/desain
+//  - Logika dan database ada di: layanan/desain.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/eksportir/ (2 file), app/perajin/ (2 file)
 import { daftarDesain, tambahDesain } from '@/layanan/desain.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

@@ -1,5 +1,10 @@
 'use client'
 // H-20 Tambah Desain: nama, jenis produk, deskripsi, harga per unit dan foto wajib (FR-17).
+// Terhubung dengan:
+//  - Alamat halaman: /perajin/desain/baru
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, InputFoto.js
+//  - API yang dipanggil (src/app/api/): /api/desain
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/format.js, aturan/validasi.js, aturan/nilai.js
 import Link from 'next/link'
 import { useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

@@ -2,6 +2,11 @@
 // H-23 Buat Pesanan (FR-19), langsung ke satu bengkel:
 // ?desain=<id> dari Katalog Desain (harga dari desain), atau ?bengkel=<id> dari Direktori (pesanan custom,
 // harga diisi perajin saat menerima). Bengkel yang tutup order tidak bisa dipesan.
+// Terhubung dengan:
+//  - Alamat halaman: /eksportir/pesanan/baru
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, FormPesanan.js, FotoTampil.js
+//  - API yang dipanggil (src/app/api/): /api/bengkel, /api/desain, /api/pesanan
+//  - Memakai: lib/api.js, lib/format.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

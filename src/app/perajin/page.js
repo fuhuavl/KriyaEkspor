@@ -1,5 +1,10 @@
 'use client'
 // H-12 Beranda Perajin: status order, ringkasan pesanan masuk dan tombol besar menuju menu (FR-10).
+// Terhubung dengan:
+//  - Alamat halaman: /perajin
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js
+//  - API yang dipanggil (src/app/api/): /api/bengkel/saya, /api/penugasan
+//  - Memakai: lib/api.js, aturan/indikator.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

@@ -1,4 +1,7 @@
 // Skema database KriyaEkspor (Bagian 11.4). Delapan model, SQLite satu berkas.
+// Terhubung dengan:
+//  - Dibaca oleh: Prisma (npx prisma migrate dev) untuk membuat database SQLite
+//  - Dipakai lewat: src/lib/prisma.js, lalu src/layanan/*.js dan prisma/seed.js
 
 generator client {
   provider = "prisma-client-js"

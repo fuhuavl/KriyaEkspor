@@ -1,6 +1,10 @@
 'use client'
-// Menu atas (status Online/Offline, Simulasi Offline, Draf), menu navigasi sesuai role,
-// dan area isi (Bagian 8.3 langkah 2, Bagian 10.1 dan 10.3).
+// Kerangka halaman setelah login: sidebar kiri (menu sesuai role, status Online/Offline, Simulasi Offline,
+// Draf, nama pengguna, Keluar) dan area isi di sebelah kanan (Bagian 8.3 langkah 2, Bagian 10.1 dan 10.3).
+// Terhubung dengan:
+//  - Memakai: konteks/AppContext.js, lib/api.js, aturan/nilai.js
+//  - API yang dipanggil: /api/auth/keluar
+//  - Dipakai oleh: komponen/HalamanTerlindungi.js
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'

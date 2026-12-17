@@ -1,4 +1,7 @@
 // Rumus indikator MOV (Bagian 8.15). Fungsi murni tanpa Prisma, dipakai browser dan server.
+// Terhubung dengan:
+//  - Memakai: lib/tanggal.js
+//  - Dipakai oleh: app/perajin/ (2 file), layanan/ (2 file), tests/ (1 file)
 import { selisihHari } from '../lib/tanggal.js'
 
 // Dibulatkan satu angka desimal.

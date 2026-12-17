@@ -1,5 +1,10 @@
 'use client'
 // H-25 Ubah Pesanan: form yang sama dengan Buat Pesanan, hanya selama Menunggu konfirmasi perajin (FR-20).
+// Terhubung dengan:
+//  - Alamat halaman: /eksportir/pesanan/[id]/ubah
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, FormPesanan.js
+//  - API yang dipanggil (src/app/api/): /api/pesanan/[id]
+//  - Memakai: lib/api.js, lib/format.js
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

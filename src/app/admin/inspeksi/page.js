@@ -1,5 +1,10 @@
 'use client'
 // H-08 Daftar Inspeksi: tabel pesanan berstatus Selesai produksi beserta foto hasil perajin (FR-27).
+// Terhubung dengan:
+//  - Alamat halaman: /admin/inspeksi
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, TabelGeser.js, KotakKosong.js
+//  - API yang dipanggil (src/app/api/): /api/inspeksi
+//  - Memakai: lib/api.js, lib/format.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

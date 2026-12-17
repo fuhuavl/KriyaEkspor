@@ -1,6 +1,12 @@
 'use client'
 // H-09 Form Inspeksi: foto hasil perajin, checklist lima butir, catatan, hasil otomatis (FR-27).
 // Saat offline, inspeksi disimpan sebagai draf (FR-05).
+// Terhubung dengan:
+//  - Alamat halaman: /admin/inspeksi/[penugasanId]
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, FotoTampil.js
+//  - API yang dipanggil (src/app/api/): /api/inspeksi
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/draf.js, lib/format.js, aturan/validasi.js,
+//      aturan/status.js, aturan/nilai.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

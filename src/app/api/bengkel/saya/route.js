@@ -1,5 +1,10 @@
 // GET /api/bengkel/saya — profil bengkel dan status order (FR-08, FR-09).
 // PUT /api/bengkel/saya — simpan profil (FR-08). Perajin.
+// Terhubung dengan:
+//  - Alamat API: /api/bengkel/saya
+//  - Logika dan database ada di: layanan/bengkel.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/perajin/page.js, app/perajin/profil/page.js
 import { profilBengkelSaya, simpanProfil } from '@/layanan/bengkel.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

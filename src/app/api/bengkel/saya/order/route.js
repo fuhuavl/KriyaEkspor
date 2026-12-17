@@ -1,4 +1,9 @@
 // PUT /api/bengkel/saya/order — buka atau tutup order, data { buka_order: true|false }. Perajin.
+// Terhubung dengan:
+//  - Alamat API: /api/bengkel/saya/order
+//  - Logika dan database ada di: layanan/bengkel.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/perajin/profil/page.js
 import { ubahStatusOrder } from '@/layanan/bengkel.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

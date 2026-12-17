@@ -1,5 +1,10 @@
 // PUT /api/pesanan/[id]/harga — eksportir menyetujui atau menolak harga dari perajin. Eksportir pemilik.
 // Body: { setuju: true atau false }.
+// Terhubung dengan:
+//  - Alamat API: /api/pesanan/[id]/harga
+//  - Logika dan database ada di: layanan/pesanan.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/eksportir/pesanan/[id]/page.js
 import { putusanHarga } from '@/layanan/pesanan.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

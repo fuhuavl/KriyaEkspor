@@ -1,5 +1,9 @@
 // Progres pesanan di bengkel untuk admin dan eksportir: status, alasan tolak, permintaan bahan,
 // foto hasil perajin dan inspeksi terakhir. Harga pokok tidak pernah ditampilkan.
+// Terhubung dengan:
+//  - Memakai: lib/format.js, komponen/LabelStatus.js, komponen/KotakKosong.js,
+//      komponen/FotoTampil.js
+//  - Dipakai oleh: app/admin/pesanan/[id]/page.js, app/eksportir/pesanan/[id]/page.js
 import { kodeTampil } from '@/lib/format.js'
 import LabelStatus from './LabelStatus.js'
 import KotakKosong from './KotakKosong.js'

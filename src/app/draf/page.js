@@ -1,5 +1,10 @@
 'use client'
 // H-02 Draf: daftar draf milik pengguna, tombol Kirim, Kirim Semua dan Hapus (FR-06, Bagian 8.3).
+// Terhubung dengan:
+//  - Alamat halaman: /draf
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, KotakKosong.js
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/draf.js, lib/format.js, lib/tanggal.js,
+//      aturan/status.js
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'
 import Pesan from '@/komponen/Pesan.js'

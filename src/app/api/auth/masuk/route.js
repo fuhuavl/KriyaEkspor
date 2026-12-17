@@ -1,4 +1,9 @@
 // POST /api/auth/masuk — login, membuat cookie sesi (FR-01). Tanpa sesi.
+// Terhubung dengan:
+//  - Alamat API: /api/auth/masuk
+//  - Logika dan database ada di: layanan/auth.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/login/page.js
 import { masuk } from '@/layanan/auth.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { pasangCookieSesi } from '@/lib/sesi.js'

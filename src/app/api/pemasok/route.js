@@ -1,5 +1,10 @@
 // GET /api/pemasok — daftar pemasok (FR-29). Admin, perajin.
 // POST /api/pemasok — tambah pemasok (FR-29). Admin.
+// Terhubung dengan:
+//  - Alamat API: /api/pemasok
+//  - Logika dan database ada di: layanan/pemasok.js
+//  - Memakai: lib/respon.js, lib/sesi.js
+//  - Dipanggil dari halaman: app/admin/pemasok/page.js, app/admin/permintaan/page.js
 import { daftarPemasok, tambahPemasok } from '@/layanan/pemasok.js'
 import { berhasil, gagal, galatServer } from '@/lib/respon.js'
 import { wajibMasuk } from '@/lib/sesi.js'

@@ -1,5 +1,10 @@
 'use client'
 // H-19 Desain Saya: kartu desain milik bengkel dengan gambar (FR-17).
+// Terhubung dengan:
+//  - Alamat halaman: /perajin/desain
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, KotakKosong.js, FotoTampil.js
+//  - API yang dipanggil (src/app/api/): /api/desain
+//  - Memakai: lib/api.js, lib/format.js, lib/tanggal.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

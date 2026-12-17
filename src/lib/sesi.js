@@ -1,5 +1,8 @@
 // Hash password, token sesi dan pemeriksaan sesi di API (asumsi A17). Hanya di server.
 // Impor relatif dengan ekstensi karena berkas ini ikut dijalankan oleh prisma/seed.js.
+// Terhubung dengan:
+//  - Memakai: lib/prisma.js
+//  - Dipakai oleh: app/api/ (22 file), layanan/ (1 file), lib/ (2 file)
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { prisma } from './prisma.js'
 

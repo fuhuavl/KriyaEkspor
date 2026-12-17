@@ -5,6 +5,13 @@
 // Dalam proses atau Perlu perbaikan: Tandai selesai produksi dengan foto hasil.
 // Menunggu acc harga: perajin menunggu eksportir menyetujui harga (pesanan custom).
 // Lolos inspeksi: Tandai sudah dikirim. Saat offline, aksi disimpan sebagai draf (FR-05).
+// Terhubung dengan:
+//  - Alamat halaman: /perajin/penugasan/[id]
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, TabelGeser.js,
+//      KotakKosong.js, FotoTampil.js, InputFoto.js
+//  - API yang dipanggil (src/app/api/): /api/penugasan/[id], /api/penugasan/[id]/aksi
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/draf.js, lib/format.js, lib/tanggal.js,
+//      aturan/status.js, aturan/nilai.js
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

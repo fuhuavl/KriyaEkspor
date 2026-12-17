@@ -1,6 +1,11 @@
 'use client'
 // H-26 Direktori Bengkel: filter lokasi dan jenis produk, kartu bengkel dengan status open/close order (FR-22).
 // Dari sini eksportir melihat desain bengkel atau membuat pesanan custom.
+// Terhubung dengan:
+//  - Alamat halaman: /eksportir/bengkel
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, KotakKosong.js, LabelStatus.js
+//  - API yang dipanggil (src/app/api/): /api/bengkel
+//  - Memakai: lib/api.js, lib/format.js, aturan/nilai.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

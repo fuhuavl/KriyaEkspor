@@ -1,5 +1,8 @@
 'use client'
 // Halaman error ramah agar tidak muncul layar putih (Bagian 14.4).
+// Terhubung dengan:
+//  - Berlaku untuk: semua halaman di src/app/ saat terjadi galat tak terduga
+//  - Memakai: app/globals.css (kelas kotak dan tombol)
 import { useEffect } from 'react'
 
 // Halaman cadangan saat ada error tak terduga: mencatat error di console dan menyediakan tombol Muat Ulang.

@@ -1,6 +1,10 @@
 'use client'
 // Status bersama aplikasi di browser: pengguna yang sedang masuk, status offline,
 // Simulasi Offline dan jumlah draf (Bagian 8.3, Bagian 13.2 aturan 9).
+// Terhubung dengan:
+//  - Memakai: lib/draf.js
+//  - Dipakai oleh: app/admin/ (4 file), app/draf/ (1 file), app/ (1 file), app/login/ (1 file),
+//      app/perajin/ (3 file), komponen/ (3 file)
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { daftarDraf } from '@/lib/draf.js'
 

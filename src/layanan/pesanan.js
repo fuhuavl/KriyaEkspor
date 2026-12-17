@@ -1,6 +1,10 @@
 // Layanan pesanan: daftar, detail, buat dan ubah (FR-19, FR-20, FR-21, FR-24). Hanya di server.
 // Eksportir memesan langsung ke satu bengkel: dari desain katalog (harga dari desain) atau pesanan
 // custom ke bengkel dari Direktori (harga diisi perajin saat menerima). Satu pesanan = satu penugasan.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/pesanan/[id]/diterima/route.js,
+//      app/api/pesanan/[id]/harga/route.js, app/api/pesanan/[id]/route.js, app/api/pesanan/route.js
+//  - Memakai: lib/prisma.js, lib/tanggal.js, aturan/validasi.js, aturan/status.js, aturan/nilai.js
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { bilanganBulat, rapikan, validasiPesanan } from '@/aturan/validasi.js'

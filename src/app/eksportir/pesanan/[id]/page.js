@@ -1,5 +1,12 @@
 'use client'
 // H-24 Detail Pesanan eksportir: data pesanan, tabel progres, tombol Ubah (FR-20, FR-21).
+// Terhubung dengan:
+//  - Alamat halaman: /eksportir/pesanan/[id]
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, LabelStatus.js, KotakProgres.js,
+//      FotoTampil.js
+//  - API yang dipanggil (src/app/api/): /api/pesanan/[id], /api/pesanan/[id]/diterima,
+//      /api/pesanan/[id]/harga
+//  - Memakai: lib/api.js, lib/format.js, lib/tanggal.js
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

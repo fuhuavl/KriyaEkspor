@@ -1,6 +1,10 @@
 // Layanan pesanan masuk untuk perajin (FR-10 sampai FR-13): daftar, detail dan aksi
 // (terima, tolak, minta bahan, bahan diterima, selesai produksi, sudah dikirim). Hanya di server.
 // Pesanan bengkel lain dianggap tidak ada.
+// Terhubung dengan:
+//  - Dipanggil oleh API (src/app/api/): app/api/penugasan/[id]/aksi/route.js,
+//      app/api/penugasan/[id]/route.js, app/api/penugasan/route.js
+//  - Memakai: lib/prisma.js, lib/tanggal.js, aturan/validasi.js, aturan/status.js
 import { prisma } from '@/lib/prisma.js'
 import { hariIni } from '@/lib/tanggal.js'
 import { rapikan } from '@/aturan/validasi.js'

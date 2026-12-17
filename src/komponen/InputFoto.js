@@ -1,5 +1,9 @@
 'use client'
 // Memilih foto, memperkecil otomatis, menampilkan pratinjau dan tombol Hapus Foto (Bagian 10.4).
+// Terhubung dengan:
+//  - Memakai: lib/foto.js
+//  - Dipakai oleh: app/perajin/desain/baru/page.js, app/perajin/penugasan/[id]/page.js,
+//      komponen/FormPesanan.js
 import { useState } from 'react'
 import { kompresFoto } from '@/lib/foto.js'
 

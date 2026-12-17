@@ -1,5 +1,8 @@
 // Daftar nilai pilihan tetap (Bagian 8.1). Ditulis persis seperti di dokumen.
 // Dipakai di browser dan server.
+// Terhubung dengan:
+//  - Dipakai oleh: app/admin/ (3 file), app/eksportir/ (2 file), app/login/ (1 file), app/ (1
+//      file), app/perajin/ (3 file), aturan/ (2 file), komponen/ (2 file), layanan/ (3 file)
 
 export const ROLE = ['admin', 'perajin', 'eksportir']
 

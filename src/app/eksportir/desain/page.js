@@ -1,6 +1,12 @@
 'use client'
 // H-27 Katalog Desain: kartu desain dengan foto, harga per unit, bengkel dan status order (FR-23).
 // ?bengkel=<id> dari Direktori menampilkan desain satu bengkel saja.
+// Terhubung dengan:
+//  - Alamat halaman: /eksportir/desain
+//  - Komponen (src/komponen/): HalamanTerlindungi.js, Pesan.js, KotakKosong.js, FotoTampil.js,
+//      LabelStatus.js
+//  - API yang dipanggil (src/app/api/): /api/desain
+//  - Memakai: lib/api.js, lib/format.js
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import HalamanTerlindungi from '@/komponen/HalamanTerlindungi.js'

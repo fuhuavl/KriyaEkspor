@@ -1,5 +1,10 @@
 'use client'
 // H-01 Login: form masuk dan tombol Reset Data Demo (FR-01, FR-07).
+// Terhubung dengan:
+//  - Alamat halaman: /login
+//  - Komponen (src/komponen/): Pesan.js
+//  - API yang dipanggil (src/app/api/): /api/auth/masuk, /api/reset
+//  - Memakai: konteks/AppContext.js, lib/api.js, lib/draf.js, aturan/validasi.js, aturan/nilai.js
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useApp } from '@/konteks/AppContext.js'
