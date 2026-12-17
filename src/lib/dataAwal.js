@@ -60,17 +60,17 @@ export function dataAwal(hariIni) {
     {
       id: 1, bengkel_id: 1, nama: 'Kursi Teras Jati Minimalis', jenis_produk: 'Furnitur kayu',
       deskripsi: 'Kursi teras kayu jati dengan sandaran miring dan finishing natural.',
-      foto: '/contoh/desain-kursi.svg', harga_per_unit: 850000, dibuat: H(-90)
+      foto: '/contoh/desain-kursi.jpg', harga_per_unit: 850000, dibuat: H(-90)
     },
     {
       id: 2, bengkel_id: 4, nama: 'Topeng Hias Ukir Bali', jenis_produk: 'Kerajinan kayu',
       deskripsi: 'Topeng hias kayu ukir tangan bermotif tradisional Bali.',
-      foto: '/contoh/desain-topeng.svg', harga_per_unit: 120000, dibuat: H(-100)
+      foto: '/contoh/desain-topeng.jpg', harga_per_unit: 120000, dibuat: H(-100)
     },
     {
       id: 3, bengkel_id: 3, nama: 'Keranjang Rotan Anyam', jenis_produk: 'Rotan',
       deskripsi: 'Keranjang rotan alami anyaman rapat dengan dua pegangan.',
-      foto: '/contoh/desain-keranjang.svg', harga_per_unit: 150000, dibuat: H(-60)
+      foto: '/contoh/desain-keranjang.jpg', harga_per_unit: 150000, dibuat: H(-60)
     }
   ]
 
@@ -84,12 +84,12 @@ export function dataAwal(hariIni) {
     },
     {
       id: 2, eksportir_id: 7, desain_id: 3, nama_produk: 'Keranjang Rotan Anyam', jenis_produk: 'Rotan',
-      spesifikasi: 'Rotan alami anyaman rapat, diameter 40 cm, tinggi 30 cm, dengan dua pegangan.', foto_referensi: '/contoh/referensi-keranjang.svg',
+      spesifikasi: 'Rotan alami anyaman rapat, diameter 40 cm, tinggi 30 cm, dengan dua pegangan.', foto_referensi: '/contoh/referensi-keranjang.jpg',
       jumlah: 30, harga_per_unit: 150000, tenggat: H(25), tanggal_pesan: H(-20), tanggal_kirim: null, tanggal_diterima: null, keterangan_kirim: ''
     },
     {
       id: 3, eksportir_id: 6, desain_id: null, nama_produk: 'Meja Makan Jati 6 Kursi', jenis_produk: 'Furnitur kayu',
-      spesifikasi: 'Satu set meja makan jati 180 x 90 cm dengan 6 kursi, finishing melamin warna walnut.', foto_referensi: '/contoh/referensi-meja-makan.svg',
+      spesifikasi: 'Satu set meja makan jati 180 x 90 cm dengan 6 kursi, finishing melamin warna walnut.', foto_referensi: '/contoh/referensi-meja-makan.jpg',
       jumlah: 20, harga_per_unit: 0, tenggat: H(60), tanggal_pesan: H(-2), tanggal_kirim: null, tanggal_diterima: null, keterangan_kirim: ''
     },
     {
@@ -108,8 +108,8 @@ export function dataAwal(hariIni) {
   const batch = []
 
   const penugasan = [
-    { id: 1, pesanan_id: 1, bengkel_id: 1, jumlah: 40, status: 'Lolos inspeksi', catatan: '', batch_id: null, harga_pokok_per_unit: null, foto_hasil: '/contoh/hasil-kursi.svg' },
-    { id: 2, pesanan_id: 2, bengkel_id: 3, jumlah: 30, status: 'Selesai produksi', catatan: 'Semua unit sudah dianyam dan dijemur', batch_id: null, harga_pokok_per_unit: null, foto_hasil: '/contoh/hasil-keranjang.svg' },
+    { id: 1, pesanan_id: 1, bengkel_id: 1, jumlah: 40, status: 'Lolos inspeksi', catatan: '', batch_id: null, harga_pokok_per_unit: null, foto_hasil: '/contoh/hasil-kursi.jpg' },
+    { id: 2, pesanan_id: 2, bengkel_id: 3, jumlah: 30, status: 'Selesai produksi', catatan: 'Semua unit sudah dianyam dan dijemur', batch_id: null, harga_pokok_per_unit: null, foto_hasil: '/contoh/hasil-keranjang.jpg' },
     { id: 3, pesanan_id: 3, bengkel_id: 2, jumlah: 20, status: 'Menunggu konfirmasi', catatan: '', batch_id: null, harga_pokok_per_unit: null, foto_hasil: null },
     { id: 4, pesanan_id: 4, bengkel_id: 4, jumlah: 50, status: 'Lolos inspeksi', catatan: '', batch_id: null, harga_pokok_per_unit: null, foto_hasil: null },
     { id: 5, pesanan_id: 5, bengkel_id: 1, jumlah: 15, status: 'Menunggu bahan', catatan: '', batch_id: null, harga_pokok_per_unit: null, foto_hasil: null }

@@ -1,27 +1,15 @@
 'use client'
-// H-01 Login: form masuk, tabel akun demo, tombol Reset Data Demo (FR-01, FR-07).
+// H-01 Login: form masuk dan tombol Reset Data Demo (FR-01, FR-07).
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useApp } from '@/konteks/AppContext.js'
 import { panggilApi } from '@/lib/api.js'
 import { hapusSemuaDraf } from '@/lib/draf.js'
 import { validasiLogin } from '@/aturan/validasi.js'
-import { berandaRole, NAMA_ROLE } from '@/aturan/nilai.js'
+import { berandaRole } from '@/aturan/nilai.js'
 import Pesan from '@/komponen/Pesan.js'
-import TabelGeser from '@/komponen/TabelGeser.js'
 
-// Akun demo dari data awal (Bagian 11.6). Password semua akun: demo123.
-const AKUN_DEMO = [
-  { username: 'admin', nama: 'Rina Wulandari (Koordinator Konsorsium)', role: 'admin' },
-  { username: 'jatimakmur', nama: 'Slamet Riyadi', role: 'perajin' },
-  { username: 'ukirlestari', nama: 'Sutini', role: 'perajin' },
-  { username: 'rotansejahtera', nama: 'Bagus Prasetyo', role: 'perajin' },
-  { username: 'kriyadewata', nama: 'I Made Sudarsa', role: 'perajin' },
-  { username: 'nusantara', nama: 'PT Nusantara Furnitur Ekspor', role: 'eksportir' },
-  { username: 'balicraft', nama: 'CV Bali Craft Export', role: 'eksportir' }
-]
-
-// Halaman H-01 Login: form masuk, tabel akun demo, dan tombol Reset Data Demo (FR-01, FR-07). Tanpa HalamanTerlindungi karena bisa dibuka tanpa login.
+// Halaman H-01 Login: form masuk dan tombol Reset Data Demo (FR-01, FR-07). Tanpa HalamanTerlindungi karena bisa dibuka tanpa login.
 export default function HalamanLogin() {
   const { setPengguna } = useApp()
   const router = useRouter()
@@ -78,77 +66,55 @@ export default function HalamanLogin() {
   }
 
   return (
-    <main className="isi-halaman halaman-login">
-      <h1>KriyaEkspor</h1>
-      <Pesan jenis="error" teks={pesanError} />
-      <Pesan jenis="sukses" teks={pesanSukses} />
+    <main className="login-halaman">
+      <div className="login-isi">
+        <form className="kotak login-utama" onSubmit={tekanMasuk} noValidate>
+          <h1 className="login-judul">Welcome to KriyaEkspor!</h1>
+          <h2 className="login-sub">Login</h2>
+          <Pesan jenis="error" teks={pesanError} />
+          <Pesan jenis="sukses" teks={pesanSukses} />
+          <div className="isian">
+            <label htmlFor="username">
+              Username <span className="wajib">*</span>
+            </label>
+            <input
+              id="username"
+              ref={refUsername}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Ketik username"
+              autoComplete="username"
+            />
+            {errors.username && <p className="error-isian">{errors.username}</p>}
+          </div>
+          <div className="isian">
+            <label htmlFor="password">
+              Password <span className="wajib">*</span>
+            </label>
+            <input
+              id="password"
+              type="password"
+              ref={refPassword}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Ketik password"
+              autoComplete="current-password"
+            />
+            {errors.password && <p className="error-isian">{errors.password}</p>}
+          </div>
+          <button type="submit" className="tombol tombol-utama tombol-login" disabled={sedangProses}>
+            Masuk
+          </button>
+        </form>
 
-      <form className="kotak" onSubmit={tekanMasuk} noValidate>
-        <h2>Masuk</h2>
-        <div className="isian">
-          <label htmlFor="username">
-            Username <span className="wajib">*</span>
-          </label>
-          <input
-            id="username"
-            ref={refUsername}
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            autoComplete="username"
-          />
-          {errors.username && <p className="error-isian">{errors.username}</p>}
-        </div>
-        <div className="isian">
-          <label htmlFor="password">
-            Password <span className="wajib">*</span>
-          </label>
-          <input
-            id="password"
-            type="password"
-            ref={refPassword}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-          />
-          {errors.password && <p className="error-isian">{errors.password}</p>}
-        </div>
-        <button type="submit" className="tombol tombol-utama" disabled={sedangProses}>
-          Masuk
-        </button>
-      </form>
-
-      <section className="kotak">
-        <h2>Akun demo</h2>
-        <p>Password semua akun: demo123</p>
-        <TabelGeser>
-          <table>
-            <thead>
-              <tr>
-                <th>Username</th>
-                <th>Nama</th>
-                <th>Role</th>
-              </tr>
-            </thead>
-            <tbody>
-              {AKUN_DEMO.map((akun) => (
-                <tr key={akun.username}>
-                  <td>{akun.username}</td>
-                  <td>{akun.nama}</td>
-                  <td>{NAMA_ROLE[akun.role]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TabelGeser>
-      </section>
-
-      <section className="kotak">
-        <h2>Reset Data Demo</h2>
-        <p>Mengembalikan seluruh data ke data awal dan menghapus semua draf.</p>
-        <button type="button" className="tombol tombol-kedua" onClick={tekanReset} disabled={sedangProses}>
-          Reset Data Demo
-        </button>
-      </section>
+        <section className="kotak">
+          <h2>Reset Data Demo</h2>
+          <p className="catatan">Mengembalikan seluruh data ke data awal dan menghapus semua draf.</p>
+          <button type="button" className="tombol tombol-kedua" onClick={tekanReset} disabled={sedangProses}>
+            Reset Data Demo
+          </button>
+        </section>
+      </div>
     </main>
   )
 }

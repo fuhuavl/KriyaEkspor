@@ -16,8 +16,8 @@ export default function HalamanAwal() {
   }, [router])
 
   return (
-    <main className="isi-halaman">
-      <p>Memuat...</p>
+    <main className="layar-memuat">
+      <p className="memuat">Memuat...</p>
     </main>
   )
 }

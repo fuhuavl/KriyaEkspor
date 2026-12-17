@@ -50,34 +50,13 @@ export default function Layout({ children }) {
   }
 
   return (
-    <div>
-      <header className="menu-atas">
-        <div className="menu-atas-isi">
+    <div className="kerangka">
+      <aside className="sisi">
+        <div className="sisi-atas">
+          <span className="sisi-sapa">Welcome to</span>
           <span className="nama-aplikasi">KriyaEkspor</span>
-          <span className="info-pengguna">
-            {pengguna.nama} · {NAMA_ROLE[pengguna.role]}
-          </span>
-          <span className={offline ? 'label label-abu' : 'label label-hijau'}>{offline ? 'Offline' : 'Online'}</span>
-          <button
-            type="button"
-            className={simulasiOffline ? 'tombol tombol-kedua simulasi-aktif' : 'tombol tombol-kedua'}
-            aria-pressed={simulasiOffline}
-            onClick={() => setSimulasiOffline(!simulasiOffline)}
-          >
-            {simulasiOffline ? 'Matikan Simulasi Offline' : 'Simulasi Offline'}
-          </button>
-          {pengguna.role !== 'eksportir' && (
-            <Link href="/draf" className="tautan-draf">
-              Draf ({jumlahDraf})
-            </Link>
-          )}
-          <button type="button" className="tombol tombol-kedua" onClick={tekanKeluar} disabled={sedangKeluar}>
-            Keluar
-          </button>
         </div>
-      </header>
-      <nav className="menu-navigasi">
-        <div className="menu-navigasi-isi">
+        <nav className="sisi-menu" aria-label="Menu utama">
           {MENU[pengguna.role].map((item) => (
             <Link
               key={item.ke}
@@ -87,8 +66,38 @@ export default function Layout({ children }) {
               {item.label}
             </Link>
           ))}
+        </nav>
+        <div className="sisi-bawah">
+          <div className="sisi-status">
+            <span className={offline ? 'label label-abu' : 'label label-hijau'}>{offline ? 'Offline' : 'Online'}</span>
+            {pengguna.role !== 'eksportir' && (
+              <Link href="/draf" className="tautan-draf">
+                Draf ({jumlahDraf})
+              </Link>
+            )}
+          </div>
+          <button
+            type="button"
+            className={simulasiOffline ? 'tombol tombol-kedua simulasi-aktif' : 'tombol tombol-kedua'}
+            aria-pressed={simulasiOffline}
+            onClick={() => setSimulasiOffline(!simulasiOffline)}
+          >
+            {simulasiOffline ? 'Matikan Simulasi Offline' : 'Simulasi Offline'}
+          </button>
+          <div className="sisi-pengguna">
+            <strong>{pengguna.nama}</strong>
+            <span>{NAMA_ROLE[pengguna.role]}</span>
+          </div>
+          <button type="button" className="tombol tombol-keluar" onClick={tekanKeluar} disabled={sedangKeluar}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <path d="M16 17l5-5-5-5" />
+              <path d="M21 12H9" />
+            </svg>
+            Keluar
+          </button>
         </div>
-      </nav>
+      </aside>
       <main className="isi-halaman">{children}</main>
     </div>
   )

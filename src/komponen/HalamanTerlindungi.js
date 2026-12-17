@@ -46,18 +46,26 @@ export default function HalamanTerlindungi({ role, children }) {
 
   if (pesanError) {
     return (
-      <main className="isi-halaman">
+      <main className="layar-memuat">
         <Pesan jenis="error" teks={pesanError} />
       </main>
     )
   }
   // Layout hanya ditampilkan jika sesi sudah diperiksa dan data pengguna ada
   // (misalnya sesaat setelah Keluar, pengguna sudah kosong sebelum pindah ke Login).
-  if (!boleh || !pengguna) {
+  // Saat pindah halaman, pengguna sudah diketahui: sidebar dan latar tetap tampil supaya tidak berkedip putih.
+  if (!pengguna) {
     return (
-      <main className="isi-halaman">
-        <p>Memuat...</p>
+      <main className="layar-memuat">
+        <p className="memuat">Memuat...</p>
       </main>
+    )
+  }
+  if (!boleh) {
+    return (
+      <Layout>
+        <p className="memuat">Memuat...</p>
+      </Layout>
     )
   }
   return <Layout>{children}</Layout>
